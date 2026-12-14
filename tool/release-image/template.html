@@ -1,0 +1,186 @@
+<!doctype html>
+<!--
+  Release card, 1200×675 CSS px rendered at 2× (2400×1350 PNG) by tool/release_image.py, which fills it from
+  docs/releases/v<version>.json. Edit the look here; edit the words and screenshots in the JSON.
+  Colours, fonts and icons are the app's own: AppColors (lib/core/theme), Geist, Lucide.
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<style>
+  @font-face { font-family: Geist; src: url(../../assets/fonts/Geist.ttf); font-weight: 100 900; }
+  @font-face { font-family: GeistMono; src: url(../../assets/fonts/GeistMono.ttf); font-weight: 100 900; }
+  :root {
+    --bg: #0a0a0a; --tone: #4c8dff; --tone-light: #82afff; --tone-dark: #3660ac;
+    --green: #4ade80; --amber: #fbbf24; --red: #f87171;
+    --teal: #009393; --orange: #f7931a;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1200px; height: 675px; overflow: hidden; background: var(--bg); color: #fff;
+    font-family: Geist, sans-serif; -webkit-font-smoothing: antialiased; }
+  .mono { font-family: GeistMono, ui-monospace, monospace; }
+  .canvas { position: relative; width: 1200px; height: 675px; overflow: hidden;
+    background:
+      radial-gradient(ellipse 620px 480px at 86% 34%, rgba(76,141,255,.34), transparent 70%),
+      radial-gradient(ellipse 520px 360px at 0% 105%, rgba(54,96,172,.30), transparent 70%),
+      radial-gradient(ellipse 420px 260px at 8% -12%, rgba(130,175,255,.12), transparent 70%),
+      var(--bg); }
+  .grid { position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+    background-size: 40px 40px;
+    mask-image: radial-gradient(ellipse 620px 520px at 80% 40%, #000, transparent); }
+  .glyph { position: absolute; right: -60px; top: 30px; width: 560px; height: 560px; color: var(--tone);
+    opacity: .08; transform: rotate(12deg); }
+  .glyph svg { width: 100%; height: 100%; }
+  .orbit { position: absolute; border-radius: 50%; border: 1px dashed rgba(130,175,255,.22); }
+
+  .left { position: absolute; left: 64px; top: 50px; width: 600px; }
+  header { display: flex; align-items: center; gap: 12px; height: 34px; }
+  header img { height: 28px; margin-right: 10px; }
+  .pill { font: 600 12px/1 GeistMono; letter-spacing: .14em; padding: 9px 13px 8px; border-radius: 999px; }
+  .pill.new { background: var(--tone); color: #fff; }
+  .pill.os { border: 1px solid rgba(255,255,255,.18); color: rgba(255,255,255,.78); display: flex; gap: 7px; align-items: center; }
+  .pill.os i { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); }
+
+  .hero { display: flex; align-items: flex-end; gap: 22px; margin-top: 30px; }
+  .version { font: 800 104px/.86 Geist; letter-spacing: -.045em; padding-right: 4px;
+    background: linear-gradient(95deg, #fff 40%, var(--tone-light) 75%, var(--tone) 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .headline { font: 700 30px/1.05 Geist; letter-spacing: -.03em; padding-bottom: 6px; }
+  .headline em { font-style: normal; color: var(--tone-light); }
+  .tagline { margin-top: 14px; font: 400 17px/1.35 Geist; color: rgba(255,255,255,.6); }
+
+  .flagship { position: relative; margin-top: 24px; padding: 20px 22px 20px 20px; border-radius: 20px;
+    display: flex; gap: 18px; align-items: flex-start;
+    background: linear-gradient(135deg, rgba(76,141,255,.22), rgba(76,141,255,.06) 55%, rgba(255,255,255,.02));
+    border: 1px solid rgba(130,175,255,.45);
+    box-shadow: 0 0 0 1px rgba(0,0,0,.4) inset, 0 18px 60px -20px rgba(76,141,255,.6); }
+  .flagship .kicker { position: absolute; top: -11px; left: 20px; background: var(--tone); color: #fff;
+    font: 600 11px/1 GeistMono; letter-spacing: .14em; padding: 6px 10px 5px; border-radius: 999px; }
+  .tile { flex: none; width: 58px; height: 58px; border-radius: 16px; display: grid; place-items: center;
+    background: rgba(76,141,255,.2); color: var(--tone-light); border: 1px solid rgba(130,175,255,.35); }
+  .tile svg { width: 30px; height: 30px; }
+  .flagship h2 { font: 700 27px/1.1 Geist; letter-spacing: -.025em; }
+  .flagship p { margin-top: 6px; font: 400 15.5px/1.4 Geist; color: rgba(255,255,255,.8); }
+  .flagship .meta { margin-top: 12px; display: flex; gap: 8px; align-items: center; flex-wrap: nowrap; }
+  .code { font: 500 12.5px/1 GeistMono; color: rgba(255,255,255,.7); padding: 7px 10px;
+    border-radius: 8px; background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.08); white-space: nowrap; }
+  .tag { font: 600 11.5px/1 Geist; color: var(--tone-light); padding: 7px 9px; border-radius: 999px;
+    background: rgba(76,141,255,.12); border: 1px solid rgba(130,175,255,.28); white-space: nowrap; }
+
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+  .item { height: 112px; padding: 15px 15px 0; border-radius: 16px;
+    background: linear-gradient(160deg, rgba(38,38,38,.82), rgba(18,18,18,.82));
+    border: 1px solid rgba(255,255,255,.08); backdrop-filter: blur(8px); }
+  .item h3 { display: flex; align-items: center; gap: 9px; font: 600 17px/1 Geist; letter-spacing: -.015em; }
+  .item h3 span { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center;
+    background: color-mix(in srgb, var(--dot) 18%, transparent); color: var(--dot); }
+  .item h3 svg { width: 16px; height: 16px; }
+  .item p { margin-top: 10px; font: 400 13.5px/1.35 Geist; color: rgba(255,255,255,.7); }
+
+  /* Phones: the app's own screenshots in a plain dark frame, overlaid by native-drawn bits of its UI. */
+  .phone { position: absolute; width: 262px; aspect-ratio: 1080 / 2310; border-radius: 40px; padding: 8px;
+    background: linear-gradient(160deg, #2a2a2a, #0d0d0d 40%, #1c1c1c);
+    box-shadow: 0 0 0 1px rgba(255,255,255,.10), 0 40px 80px -20px rgba(0,0,0,.9), 0 0 120px -30px rgba(76,141,255,.55); }
+  .phone img { width: 100%; height: 100%; border-radius: 32px; display: block; object-fit: cover; object-position: top; }
+  .phone.front { left: 905px; top: 92px; width: 250px; transform: rotate(5deg); z-index: 3; }
+  .phone.back { left: 712px; top: 124px; width: 222px; transform: rotate(-9deg); z-index: 2; filter: brightness(.62) saturate(.9); }
+
+  .float { position: absolute; z-index: 4; left: 700px; top: 456px; width: 372px; transform: rotate(-3deg);
+    display: flex; align-items: center; gap: 13px; padding: 14px 18px 14px 14px; border-radius: 18px;
+    background: linear-gradient(135deg, rgba(16,48,32,.96), rgba(16,22,20,.96)); border: 1px solid rgba(74,222,128,.55);
+    box-shadow: 0 24px 50px -12px rgba(0,0,0,.85), 0 0 40px -8px rgba(74,222,128,.4); }
+  .float .tile { width: 44px; height: 44px; border-radius: 12px; background: rgba(74,222,128,.18); color: var(--green);
+    border-color: rgba(74,222,128,.35); }
+  .float .tile svg { width: 22px; height: 22px; }
+  .float b { display: block; font: 600 17px/1.1 Geist; }
+  .float small { white-space: nowrap; display: block; margin-top: 4px; font: 500 12.5px/1 Geist; color: var(--green); }
+  .float .amt { margin-left: auto; font: 700 20px/1 Geist; letter-spacing: -.02em; }
+  .float .amt span { font: 500 11px/1 Geist; color: rgba(255,255,255,.5); margin-left: 3px; }
+
+  .chip { position: absolute; z-index: 4; left: 716px; top: 40px; transform: rotate(-4deg);
+    display: flex; align-items: center; gap: 9px; padding: 9px 12px 9px 9px; border-radius: 999px;
+    background: rgba(23,23,23,.94); border: 1px solid rgba(255,255,255,.14); box-shadow: 0 16px 40px -10px rgba(0,0,0,.9); }
+  .chip i { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--tone); color: #fff; }
+  .chip i svg { width: 15px; height: 15px; }
+  .chip span { font: 500 14px/1 Geist; }
+  .chip em { font: 600 10px/1 GeistMono; font-style: normal; letter-spacing: .1em; color: #0a0a0a; background: var(--tone-light);
+    padding: 5px 7px 4px; border-radius: 999px; }
+
+  footer { position: absolute; left: 64px; right: 64px; bottom: 34px; display: flex; justify-content: space-between;
+    align-items: center; font: 400 14px/1 Geist; color: rgba(255,255,255,.5); z-index: 5; }
+  footer b { font-weight: 600; color: #fff; }
+  .bars { display: flex; align-items: center; gap: 12px; }
+  .bars span { width: 26px; height: 5px; border-radius: 3px; }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="grid"></div>
+  <div class="glyph" data-icon="zap"></div>
+  <div class="orbit" style="left:720px;top:-120px;width:620px;height:620px"></div>
+  <div class="orbit" style="left:800px;top:-40px;width:460px;height:460px;border-style:solid;border-color:rgba(255,255,255,.05)"></div>
+
+  <section class="left">
+    <header>
+      <img src="../../assets/images/lawallet_logo.png" alt="lawallet" />
+      <div class="pill new">NUEVA VERSIÓN</div>
+      <div class="pill os"><i></i>// PUNTO DE VENTA</div>
+    </header>
+    <div class="hero">
+      <div class="version" id="version"></div>
+      <h1 class="headline" id="headline"></h1>
+    </div>
+    <p class="tagline" id="tagline"></p>
+    <div class="flagship" id="flagship"></div>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <div class="phone back"><img id="back" alt="" /></div>
+  <div class="phone front"><img id="front" alt="" /></div>
+  <div class="float" id="float"></div>
+  <div class="chip" id="chip"></div>
+
+  <footer>
+    <div><b>Cobrá en Lightning</b> &nbsp;·&nbsp; QR y tarjetas NFC &nbsp;·&nbsp; Nostr &nbsp;·&nbsp; código abierto</div>
+    <div class="bars">
+      <span style="background:var(--teal)"></span><span style="background:var(--orange)"></span><span style="background:var(--tone)"></span>
+    </div>
+  </footer>
+</div>
+<script>
+  // Lucide icons (the app's icon set, 24×24, stroke 2). Add one by copying its SVG children from lucide.dev.
+  const ICONS = {
+    zap: '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14Z"/>',
+    sparkles: '<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/>',
+    check: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+    download: '<path d="M12 17V3"/><path d="m6 11 6 6 6-6"/><path d="M19 21H5"/>',
+    nfc: '<path d="M6 8.32a7.43 7.43 0 0 1 0 7.36"/><path d="M9.46 6.21a11.76 11.76 0 0 1 0 11.58"/><path d="M12.91 4.1a15.91 15.91 0 0 1 .01 15.8"/><path d="M16.37 2a20.16 20.16 0 0 1 0 20"/>',
+    qr: '<rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/>',
+  }
+  const icon = (n, w = 2) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${ICONS[n] || ''}</svg>`
+  const DOT = { blue: 'var(--tone-light)', green: 'var(--green)', amber: 'var(--amber)', red: 'var(--red)' }
+  const $ = id => document.getElementById(id)
+
+  // Called by tool/release_image.py with the release's JSON (screen paths already file:// URLs).
+  window.render = ({ version, headline, accent = 0, tagline, flagship: f, cards, screens, float: fl, chip }) => {
+    document.querySelectorAll('[data-icon]').forEach(e => e.innerHTML = icon(e.dataset.icon, 1.2))
+    $('version').textContent = `v${version}`
+    $('headline').innerHTML = headline.map((w, i) => i === accent ? `<em>${w}</em>` : w).join('<br>')
+    $('tagline').textContent = tagline
+    $('flagship').innerHTML = `<div class="kicker">${f.label.toUpperCase()}</div>
+      <div class="tile">${icon(f.icon)}</div>
+      <div><h2>${f.title}</h2><p>${f.text}</p>
+        <div class="meta">${f.code ? `<span class="code">${f.code}</span>` : ''}${(f.tags || []).map(t => `<span class="tag">${t}</span>`).join('')}</div></div>`
+    $('cards').innerHTML = cards.map(c => `<div class="item" style="--dot:${DOT[c.dot]}">
+      <h3><span>${icon(c.icon)}</span>${c.title}</h3><p>${c.text}</p></div>`).join('')
+    $('front').src = screens.front
+    $('back').src = screens.back
+    $('float').innerHTML = `<div class="tile">${icon(fl.icon)}</div><div><b>${fl.title}</b><small>${fl.subtitle}</small></div>
+      <div class="amt">${fl.amount}<span>${fl.unit || 'sats'}</span></div>`
+    $('chip').innerHTML = `<i>${icon(chip.icon, 2.4)}</i><span>${chip.text}</span>${chip.badge ? `<em>${chip.badge}</em>` : ''}`
+  }
+</script>
+</body>
+</html>
