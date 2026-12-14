@@ -407,6 +407,9 @@ void main() {
     lnurl = fake;
     camera = FakeScanner();
     MobileScannerPlatform.instance = camera;
+    // mobile_scanner keeps one camera session across controllers; a scanner
+    // left starting by the last test would hold it.
+    MobileScannerController.resetPlatformSessionOwner();
     // The config screen reads the account's beta flag with the saved key.
     net = FakeNet({
       'GET /users/user-settings': (200, {'beta_version': true}),

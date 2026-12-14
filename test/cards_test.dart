@@ -1007,6 +1007,9 @@ void main() {
     final camera = FakeScanner();
     final real = MobileScannerPlatform.instance;
     MobileScannerPlatform.instance = camera;
+    // mobile_scanner keeps one camera session across controllers; a scanner
+    // left starting by the last test would hold it.
+    MobileScannerController.resetPlatformSessionOwner();
     addTearDown(() => MobileScannerPlatform.instance = real);
     CardsAuth.instance.logout();
     final app = await pumpCards(tester, FakeNet({}));
