@@ -128,6 +128,9 @@ void main() {
     FlutterSecureStorage.setMockInitialValues({});
     camera = FakeScanner();
     MobileScannerPlatform.instance = camera;
+    // mobile_scanner keeps one camera session across controllers; a scanner
+    // left starting by the last test would hold it.
+    MobileScannerController.resetPlatformSessionOwner();
     merchantAddress.value = _me;
     popped = [];
     clients = [];
