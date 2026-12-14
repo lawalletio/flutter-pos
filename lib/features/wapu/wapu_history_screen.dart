@@ -142,9 +142,8 @@ class _WapuHistoryScreenState extends State<WapuHistoryScreen> {
   /// One order: what the customer pays and where it stands, then what they get
   /// and where it goes. The whole row is the button.
   Widget _row(BuildContext context, WapuOrder o, DateTime now) {
-    return Material(
-      color: AppColors.surface,
-      borderRadius: BorderRadius.circular(16),
+    return LwSurface(
+      radius: LwRadius.panel,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         key: Key('wapu-order-${o.id}'),
@@ -164,7 +163,7 @@ class _WapuHistoryScreenState extends State<WapuHistoryScreen> {
                       child: m.Text(
                         formatArsCents(o.amountArsCents),
                         style: const TextStyle(
-                            fontSize: 22, fontWeight: FontWeight.w700),
+                            fontSize: 22, fontWeight: FontWeight.w600),
                       ),
                     ),
                   ),

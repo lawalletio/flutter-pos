@@ -981,7 +981,8 @@ void main() {
     testWidgets('the big Nueva venta button is large', (tester) async {
       await showOnTill(tester, _completed);
 
-      expect(tester.getSize(newSaleBig).height, greaterThanOrEqualTo(74));
+      expect(tester.getSize(newSaleBig).height,
+          greaterThanOrEqualTo(LwSize.buttonLg));
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
     });

@@ -1,7 +1,7 @@
 name: lawallet_pos
 description: LaWallet native Android POS — Lightning/Nostr point of sale for Ciontek CS30Pro.
 publish_to: "none"
-version: 0.5.0+18
+version: 0.6.0+19
 
 environment:
   sdk: ">=3.4.0 <4.0.0"
@@ -54,6 +54,7 @@ dependencies:
   intl: 0.20.2
   package_info_plus: ^8.3.0
   lottie: ^3.6.1
+  lucide_icons_flutter: ^4.0.5
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -72,7 +73,12 @@ flutter:
     - family: ClimateCrisis
       fonts:
         - asset: assets/fonts/ClimateCrisis.ttf
-    # OFL variable font, card-manager's typeface for the Cards miniapp.
-    - family: Inter
+    # OFL variable fonts, see assets/fonts/Geist-OFL.txt. The brand's two
+    # families (github.com/lawalletio/branding): Geist for everything people
+    # read, Geist Mono for labels, addresses and data.
+    - family: Geist
       fonts:
-        - asset: assets/fonts/Inter.ttf
+        - asset: assets/fonts/Geist.ttf
+    - family: GeistMono
+      fonts:
+        - asset: assets/fonts/GeistMono.ttf

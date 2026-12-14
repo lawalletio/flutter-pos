@@ -4,6 +4,7 @@ import 'core/i18n.dart';
 import 'core/router.dart';
 import 'core/theme.dart';
 import 'core/ui.dart';
+import 'core/widgets.dart';
 import 'domain/config/settings_state.dart';
 
 /// Root app. Routing via go_router; screens under `features/`.
@@ -28,7 +29,8 @@ class LaWalletPosApp extends StatelessWidget {
           return MediaQuery(
             data: mq.copyWith(
                 textScaler: TextScaler.linear(mq.textScaler.scale(1) * 1.3)),
-            child: child!,
+            // The light stays put while screens change on top of it.
+            child: LwBackdrop(child: child!),
           );
         },
         locale: Locale(AppLanguage.fromCode(s.languageCode).code),

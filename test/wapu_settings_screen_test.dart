@@ -13,6 +13,7 @@ import 'package:lawallet_pos/features/wapu/wapu_account.dart';
 import 'package:lawallet_pos/features/wapu/wapu_api.dart';
 import 'package:lawallet_pos/features/wapu/wapu_settings_screen.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 const _me = 'shop@lacrypta.ar';
 const _stage = 'https://be-stage.wapu.app';
@@ -221,7 +222,7 @@ void main() {
     await settle(tester);
     expect(find.text(prompt), findsOneWidget);
     if (raw == null) {
-      await tester.tap(find.byIcon(Icons.close));
+      await tester.tap(find.byIcon(LucideIcons.x));
     } else {
       camera.scans.add(BarcodeCapture(barcodes: [Barcode(rawValue: raw)]));
     }
@@ -653,25 +654,25 @@ void main() {
       (tester) async {
     await open(tester);
     expect(keyHidden(tester), isTrue, reason: 'hidden by default');
-    expect(find.byIcon(Icons.visibility), findsOneWidget);
+    expect(find.byIcon(LucideIcons.eye), findsOneWidget);
     expect(find.byTooltip('Mostrar la API key'), findsOneWidget);
 
     await tester.tap(keyEye);
     await tester.pump();
     expect(keyHidden(tester), isFalse);
-    expect(find.byIcon(Icons.visibility_off), findsOneWidget);
+    expect(find.byIcon(LucideIcons.eyeOff), findsOneWidget);
     expect(find.byTooltip('Ocultar la API key'), findsOneWidget);
 
     await tester.tap(keyEye);
     await tester.pump();
     expect(keyHidden(tester), isTrue);
-    expect(find.byIcon(Icons.visibility), findsOneWidget);
+    expect(find.byIcon(LucideIcons.eye), findsOneWidget);
   });
 
   testWidgets('scanning a QR fills the key field, and Guardar sends that key',
       (tester) async {
     await open(tester);
-    expect(find.byIcon(Icons.qr_code_scanner), findsOneWidget);
+    expect(find.byIcon(LucideIcons.scanQrCode), findsOneWidget);
     expect(find.byTooltip('Escanear la API key'), findsOneWidget);
     await tester.enterText(keyField, 'typed-by-hand');
 
@@ -722,7 +723,7 @@ void main() {
     await tester.tap(keyScan);
     await settle(tester);
     expect(find.text('Scan your API key QR code'), findsOneWidget);
-    await tester.tap(find.byIcon(Icons.close));
+    await tester.tap(find.byIcon(LucideIcons.x));
     await settle(tester);
     await openAdvanced(tester, title: 'Advanced');
     expect(find.text('Backend URL'), findsOneWidget);

@@ -8,145 +8,23 @@ import 'package:lottie/lottie.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
-import '../../core/theme.dart' show withButtonSound;
-import '../../core/widgets.dart' show recordImage;
+import '../../core/theme.dart';
 import 'cards_api.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-// Ported from card-manager's ui/theme and ui/components. The Cards miniapp
-// keeps card-manager's own look (lawallet.io palette, Inter, mixed case) instead
-// of the POS theme.
+// Ported from card-manager's ui/components. The Cards miniapp wears the till's
+// theme and backdrop; only its own pieces live here.
 
-// ── lawallet.io palette ──────────────────────────────────────────────────────
-const teal = Color(0xFF00836D);
-const tealMid = Color(0xFF00A085);
-const tealBright = Color(0xFF00C7A0);
-const nearBlack = Color(0xFF0A0A0A);
-const surface1 = Color(0xFF171717);
-const surface2 = Color(0xFF262626);
-const textPrimary = Color(0xFFF5F5F5);
-const textSecondary = Color(0xFFA3A3A3);
-const cardsError = Color(0xFFEF4444);
-
-const tealGradient = LinearGradient(
+/// The Lightning tone as a diagonal sweep, for the miniapp's small accents.
+const brandGradient = LinearGradient(
   begin: Alignment.topLeft,
   end: Alignment.bottomRight,
-  colors: [teal, tealMid, tealBright],
+  colors: [AppColors.primaryDark, AppColors.primary, AppColors.primaryLight],
 );
 
-/// Inter is a variable font: the weight has to be set on its axis too.
-TextStyle? _inter(TextStyle? s, [FontWeight? w]) {
-  final weight = w ?? s?.fontWeight ?? FontWeight.w400;
-  return s?.copyWith(
-    fontFamily: 'Inter',
-    fontWeight: weight,
-    fontVariations: [FontVariation.weight(weight.value.toDouble())],
-  );
-}
+TextStyle? _weighted(TextStyle? s, FontWeight w) => s?.copyWith(fontWeight: w);
 
-ThemeData buildCardsTheme() {
-  final scheme = const ColorScheme.dark(
-    primary: tealBright,
-    onPrimary: nearBlack,
-    secondary: tealBright,
-    onSecondary: nearBlack,
-    tertiary: tealMid,
-    surface: surface1,
-    onSurface: textPrimary,
-    surfaceContainerHighest: surface2,
-    onSurfaceVariant: textSecondary,
-    outline: surface2,
-    error: cardsError,
-  );
-  final b = Typography.material2021(platform: TargetPlatform.android)
-      .englishLike
-      .merge(Typography.material2021().white);
-  final text = b.copyWith(
-    displayLarge: _inter(b.displayLarge),
-    displayMedium: _inter(b.displayMedium),
-    displaySmall: _inter(b.displaySmall),
-    headlineLarge: _inter(b.headlineLarge, FontWeight.w700),
-    headlineMedium: _inter(b.headlineMedium, FontWeight.w700),
-    headlineSmall: _inter(b.headlineSmall, FontWeight.w600),
-    titleLarge: _inter(b.titleLarge, FontWeight.w600),
-    titleMedium: _inter(b.titleMedium, FontWeight.w500),
-    titleSmall: _inter(b.titleSmall, FontWeight.w500),
-    bodyLarge: _inter(b.bodyLarge),
-    bodyMedium: _inter(b.bodyMedium),
-    bodySmall: _inter(b.bodySmall),
-    labelLarge: _inter(b.labelLarge, FontWeight.w500),
-    labelMedium: _inter(b.labelMedium),
-    labelSmall: _inter(b.labelSmall),
-  );
-  return withButtonSound(ThemeData(
-    useMaterial3: true,
-    colorScheme: scheme,
-    scaffoldBackgroundColor: nearBlack,
-    textTheme: text,
-    fontFamily: 'Inter',
-    inputDecorationTheme: const InputDecorationTheme(
-      border: OutlineInputBorder(
-          borderRadius: BorderRadius.all(Radius.circular(4))),
-    ),
-  ));
-}
-
-/// Near-black canvas with a soft teal glow at the top — the lawallet.io feel.
-class GradientBackground extends StatelessWidget {
-  const GradientBackground({super.key, required this.child});
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => CustomPaint(
-        painter: _GlowPainter(),
-        child: SizedBox.expand(child: child),
-      );
-}
-
-class _GlowPainter extends CustomPainter {
-  // Impeller on GLES (the Z92's PowerVR GE8300) shades a radial gradient at
-  // ~75 ms per full-screen frame, and Impeller redraws it under every
-  // animation. A quarter-res bitmap of the same glow, scaled up, costs ~0.
-  static const _scale = 4;
-  static ui.Image? _glow;
-  static Size? _glowSize;
-
-  static ui.Image _render(Size size) {
-    final w = (size.width / _scale).ceil(), h = (size.height / _scale).ceil();
-    return recordImage(
-      w,
-      h,
-      (canvas) => canvas.drawRect(
-        Rect.fromLTWH(0, 0, w.toDouble(), h.toDouble()),
-        Paint()
-          ..shader = ui.Gradient.radial(Offset(w / 2, h * 0.16), w * 0.95,
-              [teal.withValues(alpha: 0.22), Colors.transparent]),
-      ),
-    );
-  }
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    canvas.drawRect(rect, Paint()..color = nearBlack);
-    if (size.isEmpty) return;
-    if (_glowSize != size) {
-      _glow?.dispose();
-      _glow = _render(size);
-      _glowSize = size;
-    }
-    final glow = _glow!;
-    canvas.drawImageRect(
-        glow,
-        Rect.fromLTWH(0, 0, glow.width.toDouble(), glow.height.toDouble()),
-        rect,
-        Paint()..filterQuality = FilterQuality.low);
-  }
-
-  @override
-  bool shouldRepaint(_GlowPainter old) => false;
-}
-
-/// Primary CTA — teal gradient fill with a teal glow.
+/// Primary CTA: the brand's lit pill, full width.
 class BrandButton extends StatelessWidget {
   const BrandButton(this.text, this.onTap,
       {super.key, this.enabled = true, this.icon});
@@ -158,50 +36,18 @@ class BrandButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(16);
-    final tint = enabled ? textPrimary : textSecondary;
-    return Container(
-      height: 60,
-      decoration: BoxDecoration(
-        borderRadius: radius,
-        gradient: enabled ? tealGradient : null,
-        color: enabled ? null : surface2,
-        boxShadow: enabled
-            ? [
-                BoxShadow(
-                    color: teal.withValues(alpha: 0.55),
-                    blurRadius: 20,
-                    offset: const Offset(0, 8)),
-              ]
-            : null,
-      ),
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          borderRadius: radius,
-          onTap: enabled ? onTap : null,
-          child: Center(
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (icon != null) ...[
-                  Icon(icon, color: tint),
-                  const SizedBox(width: 10),
-                ],
-                Text(text,
-                    style: _inter(Theme.of(context).textTheme.titleMedium,
-                            FontWeight.w600)
-                        ?.copyWith(color: tint)),
-              ],
-            ),
-          ),
-        ),
-      ),
+    final onPressed = enabled ? onTap : null;
+    return SizedBox(
+      width: double.infinity,
+      child: icon == null
+          ? FilledButton(onPressed: onPressed, child: Text(text))
+          : FilledButton.icon(
+              onPressed: onPressed, icon: Icon(icon), label: Text(text)),
     );
   }
 }
 
-/// Secondary action — ghost/outline.
+/// Secondary action: a glass pill, full width.
 class GhostButton extends StatelessWidget {
   const GhostButton(this.text, this.onTap, {super.key, this.enabled = true});
 
@@ -210,28 +56,11 @@ class GhostButton extends StatelessWidget {
   final bool enabled;
 
   @override
-  Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(16);
-    return SizedBox(
-      height: 54,
-      child: Material(
-        type: MaterialType.transparency,
-        shape: RoundedRectangleBorder(
-            borderRadius: radius, side: const BorderSide(color: surface2)),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: enabled ? onTap : null,
-          child: Center(
-            child: Text(text,
-                style: Theme.of(context)
-                    .textTheme
-                    .titleMedium
-                    ?.copyWith(color: textSecondary)),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => SizedBox(
+        width: double.infinity,
+        child: OutlinedButton(
+            onPressed: enabled ? onTap : null, child: Text(text)),
+      );
 }
 
 /// Compose's `infiniteRepeatable(tween(ms), RepeatMode.Reverse)`: 0→1 eased,
@@ -298,16 +127,7 @@ class _FloatingCardState extends _TickingState<FloatingCard> {
         ..rotateY(rotY * math.pi / 180),
       child: AspectRatio(
         aspectRatio: 1.585,
-        child: DecoratedBox(
-          decoration: const BoxDecoration(
-            borderRadius: radius,
-            boxShadow: [
-              BoxShadow(
-                  color: Color(0x99000000),
-                  blurRadius: 28,
-                  offset: Offset(0, 14)),
-            ],
-          ),
+        child: SizedBox(
           child: ClipRRect(
             borderRadius: radius,
             child: Stack(fit: StackFit.expand, children: [
@@ -399,8 +219,8 @@ class _NfcPulseState extends _TickingState<NfcPulse> {
         child: Center(
           child: Transform.scale(
             scale: scale,
-            child:
-                Icon(Icons.nfc, size: 72, color: color, semanticLabel: 'NFC'),
+            child: Icon(LucideIcons.nfc,
+                size: 72, color: color, semanticLabel: 'NFC'),
           ),
         ),
       ),
@@ -496,8 +316,8 @@ class PrintTicket extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text('LaWallet',
-                style: _inter(const TextStyle(color: ink, fontSize: 24),
-                    FontWeight.w700)),
+                style: _weighted(const TextStyle(color: ink, fontSize: 24),
+                    FontWeight.w600)),
             const SizedBox(height: 12),
             const _DashedDivider(),
             const SizedBox(height: 18),
@@ -514,7 +334,7 @@ class PrintTicket extends StatelessWidget {
             const SizedBox(height: 18),
             Text(caption.toUpperCase(),
                 textAlign: TextAlign.center,
-                style: _inter(
+                style: _weighted(
                     const TextStyle(
                         color: ink, fontSize: 13, letterSpacing: 1.2),
                     FontWeight.w600)),
@@ -528,8 +348,7 @@ class PrintTicket extends StatelessWidget {
                 style: const TextStyle(
                     color: Color(0xFF444444),
                     fontSize: 11,
-                    fontFamily: 'monospace',
-                    fontFamilyFallback: ['Courier'])),
+                    fontFamily: LwFonts.mono)),
             const SizedBox(height: 8), // small free margin
           ],
         ),
@@ -561,24 +380,24 @@ class TopUpTicket extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text('LaWallet',
-                style: _inter(const TextStyle(color: ink, fontSize: 20),
-                    FontWeight.w700)),
+                style: _weighted(const TextStyle(color: ink, fontSize: 20),
+                    FontWeight.w600)),
             const SizedBox(height: 10),
             const _DashedDivider(),
             const SizedBox(height: 14),
             Text('+$amount',
-                style: _inter(const TextStyle(color: ink, fontSize: 30),
+                style: _weighted(const TextStyle(color: ink, fontSize: 30),
                     FontWeight.w800)),
             if (balance != null) ...[
               const SizedBox(height: 6),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.account_balance_wallet_outlined,
-                      size: 16, color: faint),
+                  const Icon(LucideIcons.wallet, size: 16, color: faint),
                   const SizedBox(width: 6),
                   Text(balance!,
-                      style: _inter(const TextStyle(color: ink, fontSize: 16),
+                      style: _weighted(
+                          const TextStyle(color: ink, fontSize: 16),
                           FontWeight.w600)),
                 ],
               ),
@@ -590,10 +409,7 @@ class TopUpTicket extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                    color: faint,
-                    fontSize: 11,
-                    fontFamily: 'monospace',
-                    fontFamilyFallback: ['Courier'])),
+                    color: faint, fontSize: 11, fontFamily: LwFonts.mono)),
           ],
         ),
       ),
@@ -711,7 +527,7 @@ class _TokenScanPageState extends State<TokenScanPage> {
             child: Align(
               alignment: Alignment.topLeft,
               child: IconButton(
-                icon: const Icon(Icons.close, color: Colors.white),
+                icon: const Icon(LucideIcons.x, color: Colors.white),
                 onPressed: () => Navigator.of(context).pop(),
               ),
             ),
@@ -736,7 +552,7 @@ class _SquareFramePainter extends CustomPainter {
       ..drawRect(Rect.fromLTRB(r.right, r.top, size.width, r.bottom), mask)
       ..drawRect(Rect.fromLTRB(0, r.bottom, size.width, size.height), mask);
     final corner = Paint()
-      ..color = tealBright
+      ..color = AppColors.primaryLight
       ..style = PaintingStyle.stroke
       ..strokeWidth = 4
       ..strokeCap = StrokeCap.round;

@@ -9,12 +9,14 @@ import 'package:package_info_plus/package_info_plus.dart';
 import '../../core/flow_lock.dart';
 import '../../core/pin_dialog.dart';
 import '../../core/sounds.dart';
+import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../../platform/nfc_channel.dart';
 import '../../platform/printer_channel.dart';
 import 'cards_api.dart';
 import 'cards_topup.dart';
 import 'cards_widgets.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Cards miniapp: the whole LaWallet Card Manager. Sign in with a device-token
 /// QR, tap a card, and mint a one-time activation QR (or, for an owner who lost
@@ -44,29 +46,24 @@ class _CardsScreenState extends State<CardsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Theme(
-      data: buildCardsTheme(),
-      child: PopScope(
-        canPop: false,
-        onPopInvokedWithResult: (didPop, _) {
-          if (!didPop) _close();
-        },
-        child: Scaffold(
-          body: GradientBackground(
-            child: SafeArea(
-              child: FutureBuilder<void>(
-                future: _loading,
-                builder: (context, snap) =>
-                    snap.connectionState != ConnectionState.done
-                        ? const SizedBox.shrink()
-                        : ValueListenableBuilder<bool>(
-                            valueListenable: _auth.loggedIn,
-                            builder: (context, loggedIn, _) => loggedIn
-                                ? _CardsHome(api: _api, onClose: _close)
-                                : _LoginView(onClose: _close),
-                          ),
-              ),
-            ),
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _close();
+      },
+      child: Scaffold(
+        body: SafeArea(
+          child: FutureBuilder<void>(
+            future: _loading,
+            builder: (context, snap) =>
+                snap.connectionState != ConnectionState.done
+                    ? const SizedBox.shrink()
+                    : ValueListenableBuilder<bool>(
+                        valueListenable: _auth.loggedIn,
+                        builder: (context, loggedIn, _) => loggedIn
+                            ? _CardsHome(api: _api, onClose: _close)
+                            : _LoginView(onClose: _close),
+                      ),
           ),
         ),
       ),
@@ -90,7 +87,7 @@ class _AppVersion extends StatelessWidget {
             style: Theme.of(context)
                 .textTheme
                 .labelSmall
-                ?.copyWith(color: textSecondary.withValues(alpha: 0.6))),
+                ?.copyWith(color: LwColors.text2.withValues(alpha: 0.6))),
       );
 }
 
@@ -109,11 +106,11 @@ class _CloseButton extends StatelessWidget {
                 ? const SizedBox.shrink()
                 : IconButton(
                     key: const Key('miniapp-close'),
-                    icon: const Icon(Icons.close, color: textSecondary),
+                    icon: const Icon(LucideIcons.x, color: LwColors.text2),
                     onPressed: onClose,
                   ),
           ),
-          const FlowLockButton(flow: '/cards', color: textSecondary),
+          const FlowLockButton(flow: '/cards', color: LwColors.text2),
         ],
       );
 }
@@ -179,17 +176,17 @@ class _LoginViewState extends State<_LoginView> {
               ),
               const SizedBox(height: 16),
               Text('Card activation',
-                  style: t.titleMedium?.copyWith(color: textPrimary)),
+                  style: t.titleMedium?.copyWith(color: LwColors.text)),
               const SizedBox(height: 28),
               Text(
                 'Ask your admin for a device token (Settings → Device tokens → Generate) and scan the QR.',
                 textAlign: TextAlign.center,
-                style: t.bodyMedium?.copyWith(color: textSecondary),
+                style: t.bodyMedium?.copyWith(color: LwColors.text2),
               ),
               const SizedBox(height: 40),
-              BrandButton('SCAN TOKEN', _scan,
+              BrandButton('Scan token', _scan,
                   key: const Key('cards-scan-token'),
-                  icon: Icons.qr_code_scanner),
+                  icon: LucideIcons.scanQrCode),
               const SizedBox(height: 16),
               if (_showManual) ...[
                 TextField(
@@ -213,7 +210,7 @@ class _LoginViewState extends State<_LoginView> {
                 const SizedBox(height: 16),
                 Text(_error!,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(color: cardsError)),
+                    style: const TextStyle(color: LwColors.danger)),
               ],
             ],
           ),
@@ -417,7 +414,8 @@ class _CardsHomeState extends State<_CardsHome> {
   Future<void> _recover(CardDetail card) async {
     final sun = card.sun;
     if (sun == null) {
-      _set(const _Failed('Tap the card to recover — manual entry requires a real NFC tap.'));
+      _set(const _Failed(
+          'Tap the card to recover — manual entry requires a real NFC tap.'));
       return;
     }
     if (!mounted) return;
@@ -523,10 +521,10 @@ class _ScanningViewState extends State<_ScanningView> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text('Tap your card',
-                  style: t.headlineMedium?.copyWith(color: textPrimary)),
+                  style: t.headlineMedium?.copyWith(color: LwColors.text)),
               const SizedBox(height: 8),
               Text(widget.nfcAvailable ? 'Scanning NFC…' : 'NFC unavailable',
-                  style: t.bodyMedium?.copyWith(color: tealBright)),
+                  style: t.bodyMedium?.copyWith(color: AppColors.primaryLight)),
               const SizedBox(height: 40),
               const NfcPulse(),
               const SizedBox(height: 40),
@@ -550,7 +548,7 @@ class _ScanningViewState extends State<_ScanningView> {
                 GestureDetector(
                   onTap: () => setState(() => _showManual = true),
                   child: Text('Enter manually',
-                      style: t.bodySmall?.copyWith(color: textSecondary)),
+                      style: t.bodySmall?.copyWith(color: LwColors.text2)),
                 ),
             ],
           ),
@@ -562,14 +560,15 @@ class _ScanningViewState extends State<_ScanningView> {
           _CloseButton(widget.onClose),
           Expanded(
             child: Text(CardsAuth.instance.host(),
-                style: t.labelMedium?.copyWith(color: textSecondary)),
+                style: t.labelMedium?.copyWith(color: LwColors.text2)),
           ),
           Material(
             type: MaterialType.transparency,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(14),
               side: BorderSide(
-                  color: tealBright.withValues(alpha: 0.6), width: 1.5),
+                  color: AppColors.primaryLight.withValues(alpha: 0.6),
+                  width: 1.5),
             ),
             clipBehavior: Clip.antiAlias,
             child: InkWell(
@@ -578,8 +577,10 @@ class _ScanningViewState extends State<_ScanningView> {
               splashFactory: NoSplash.splashFactory,
               child: const Padding(
                 padding: EdgeInsets.all(12),
-                child: Icon(Icons.settings,
-                    color: tealBright, size: 24, semanticLabel: 'Settings'),
+                child: Icon(LucideIcons.settings,
+                    color: AppColors.primaryLight,
+                    size: 24,
+                    semanticLabel: 'Settings'),
               ),
             ),
           ),
@@ -610,7 +611,7 @@ class _Loading extends StatelessWidget {
                 style: Theme.of(context)
                     .textTheme
                     .titleMedium
-                    ?.copyWith(color: textSecondary)),
+                    ?.copyWith(color: LwColors.text2)),
           ],
         ),
       );
@@ -678,10 +679,11 @@ class _CardDetailView extends StatelessWidget {
                 child: Column(
                   children: [
                     Text('Status',
-                        style: t.labelMedium?.copyWith(color: textSecondary)),
+                        style: t.labelMedium?.copyWith(color: LwColors.text2)),
                     const SizedBox(height: 2),
                     Text(card.status,
-                        style: t.titleLarge?.copyWith(color: tealBright)),
+                        style: t.titleLarge
+                            ?.copyWith(color: AppColors.primaryLight)),
                     if (known != null)
                       _OwnerBlock(owner: known)
                     else ...[
@@ -689,17 +691,18 @@ class _CardDetailView extends StatelessWidget {
                         const SizedBox(height: 18),
                         Text('Lightning address',
                             style:
-                                t.labelMedium?.copyWith(color: textSecondary)),
+                                t.labelMedium?.copyWith(color: LwColors.text2)),
                         const SizedBox(height: 2),
                         Text('⚡ ${card.lightningAddress}',
                             textAlign: TextAlign.center,
-                            style: t.titleMedium?.copyWith(color: textPrimary)),
+                            style:
+                                t.titleMedium?.copyWith(color: LwColors.text)),
                       ],
                       if (owner is _OwnerUnavailable) ...[
                         const SizedBox(height: 18),
                         Text('Balance unavailable',
                             style:
-                                t.bodyMedium?.copyWith(color: textSecondary)),
+                                t.bodyMedium?.copyWith(color: LwColors.text2)),
                       ],
                     ],
                   ],
@@ -715,34 +718,34 @@ class _CardDetailView extends StatelessWidget {
               children: known != null && topUpTo != null
                   ? [
                       BrandButton('Top-up', () => onTopUp(known, topUpTo),
-                          key: const Key('cards-topup'), icon: Icons.bolt),
+                          key: const Key('cards-topup'), icon: LucideIcons.zap),
                       const SizedBox(height: 12),
                       Row(children: [
                         if (canRecover) ...[
                           Expanded(
-                              child: GhostButton('RECOVER', onRecover,
+                              child: GhostButton('Recover', onRecover,
                                   key: const Key('cards-recover'))),
                           const SizedBox(width: 8),
                         ],
-                        Expanded(child: GhostButton('ACTIVATE', onActivate)),
+                        Expanded(child: GhostButton('Activate', onActivate)),
                         const SizedBox(width: 8),
                         Expanded(child: GhostButton('Cancel', onCancel)),
                       ]),
                     ]
                   : canRecover
                       ? [
-                          BrandButton('RECOVER', onRecover,
+                          BrandButton('Recover', onRecover,
                               key: const Key('cards-recover')),
                           const SizedBox(height: 12),
                           Row(children: [
                             Expanded(
-                                child: GhostButton('ACTIVATE', onActivate)),
+                                child: GhostButton('Activate', onActivate)),
                             const SizedBox(width: 12),
                             Expanded(child: GhostButton('Cancel', onCancel)),
                           ]),
                         ]
                       : [
-                          BrandButton('ACTIVATE', onActivate,
+                          BrandButton('Activate', onActivate,
                               key: const Key('cards-activate')),
                           const SizedBox(height: 12),
                           GhostButton('Cancel', onCancel),
@@ -773,25 +776,25 @@ class _OwnerBlock extends StatelessWidget {
     final balance = owner.balanceSats;
     return Column(children: [
       const SizedBox(height: 18),
-      Text('Owner', style: t.labelMedium?.copyWith(color: textSecondary)),
+      Text('Owner', style: t.labelMedium?.copyWith(color: LwColors.text2)),
       const SizedBox(height: 2),
       Text(primary != null ? '⚡ $primary' : 'No lightning address',
           textAlign: TextAlign.center,
-          style: t.titleMedium
-              ?.copyWith(color: primary != null ? textPrimary : textSecondary)),
+          style: t.titleMedium?.copyWith(
+              color: primary != null ? LwColors.text : LwColors.text2)),
       for (final address in others)
         Text(address,
             textAlign: TextAlign.center,
-            style: t.bodySmall?.copyWith(color: textSecondary)),
+            style: t.bodySmall?.copyWith(color: LwColors.text2)),
       const SizedBox(height: 18),
-      Text('Balance', style: t.labelMedium?.copyWith(color: textSecondary)),
+      Text('Balance', style: t.labelMedium?.copyWith(color: LwColors.text2)),
       const SizedBox(height: 2),
       if (balance != null)
         Text(formatSats(balance),
-            style: t.titleLarge?.copyWith(color: tealBright))
+            style: t.titleLarge?.copyWith(color: AppColors.primaryLight))
       else
         Text('Balance unavailable',
-            style: t.bodyMedium?.copyWith(color: textSecondary)),
+            style: t.bodyMedium?.copyWith(color: LwColors.text2)),
     ]);
   }
 }
@@ -873,7 +876,7 @@ class _QrPrintViewState extends State<_QrPrintView>
                 padding: const EdgeInsets.symmetric(horizontal: 24),
                 child: Text(widget.purpose.title,
                     textAlign: TextAlign.center,
-                    style: t.titleLarge?.copyWith(color: textPrimary)),
+                    style: t.titleLarge?.copyWith(color: LwColors.text)),
               ),
               const SizedBox(height: 28),
               Padding(
@@ -908,9 +911,9 @@ class _QrPrintViewState extends State<_QrPrintView>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              BrandButton(_printing ? 'Printing…' : 'PRINT', _startPrint,
+              BrandButton(_printing ? 'Printing…' : 'Print', _startPrint,
                   key: const Key('cards-print'),
-                  icon: Icons.print,
+                  icon: LucideIcons.printer,
                   enabled: !_printing),
               const SizedBox(height: 12),
               GhostButton('Cancel', widget.onCancel, enabled: !_printing),
@@ -938,7 +941,7 @@ class _FailedView extends StatelessWidget {
                 style: Theme.of(context)
                     .textTheme
                     .titleMedium
-                    ?.copyWith(color: cardsError)),
+                    ?.copyWith(color: LwColors.danger)),
             const SizedBox(height: 24),
             FractionallySizedBox(
                 widthFactor: 0.7, child: BrandButton('Back', onBack)),
@@ -959,16 +962,17 @@ class _BlankCardView extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.warning, color: cardsError, size: 56),
+          const Icon(LucideIcons.triangleAlert,
+              color: LwColors.danger, size: 56),
           const SizedBox(height: 18),
           Text('Blank card',
-              style: t.headlineSmall?.copyWith(color: textPrimary)),
+              style: t.headlineSmall?.copyWith(color: LwColors.text)),
           const SizedBox(height: 10),
           Text(
             'This card has no LaWallet data yet. Install it first with the '
             'LaWallet Card Installer app — available on zapstore.',
             textAlign: TextAlign.center,
-            style: t.bodyMedium?.copyWith(color: textSecondary),
+            style: t.bodyMedium?.copyWith(color: LwColors.text2),
           ),
           const SizedBox(height: 28),
           FractionallySizedBox(
@@ -1005,11 +1009,11 @@ class _SettingsView extends StatelessWidget {
           Row(children: [
             Expanded(
               child: Text('Settings',
-                  style: t.headlineMedium?.copyWith(color: textPrimary)),
+                  style: t.headlineMedium?.copyWith(color: LwColors.text)),
             ),
             IconButton(
-              icon: const Icon(Icons.close,
-                  color: textSecondary, semanticLabel: 'Close'),
+              icon: const Icon(LucideIcons.x,
+                  color: LwColors.text2, semanticLabel: 'Close'),
               onPressed: onClose,
             ),
           ]),
@@ -1039,12 +1043,12 @@ class _SettingsView extends StatelessWidget {
                             children: [
                               Text('Auto-print on tap',
                                   style: t.bodyLarge
-                                      ?.copyWith(color: textPrimary)),
+                                      ?.copyWith(color: LwColors.text)),
                               const SizedBox(height: 2),
                               Text(
                                 'Mint and print the activation QR automatically when a card is tapped.',
-                                style:
-                                    t.bodySmall?.copyWith(color: textSecondary),
+                                style: t.bodySmall
+                                    ?.copyWith(color: LwColors.text2),
                               ),
                             ],
                           ),
@@ -1056,18 +1060,6 @@ class _SettingsView extends StatelessWidget {
                             key: const Key('cards-autoprint'),
                             value: on,
                             onChanged: auth.setAutoPrint,
-                            thumbColor: WidgetStateProperty.resolveWith((s) =>
-                                s.contains(WidgetState.selected)
-                                    ? Colors.white
-                                    : const Color(0xFF9A9A9A)),
-                            trackColor: WidgetStateProperty.resolveWith((s) =>
-                                s.contains(WidgetState.selected)
-                                    ? tealBright
-                                    : const Color(0xFF2A2A2A)),
-                            trackOutlineColor: WidgetStateProperty.resolveWith(
-                                (s) => s.contains(WidgetState.selected)
-                                    ? tealBright
-                                    : const Color(0xFF3A3A3A)),
                           ),
                         ),
                       ]),
@@ -1095,17 +1087,10 @@ class _Section extends StatelessWidget {
   Widget build(BuildContext context) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(title.toUpperCase(),
-              style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: tealBright,
-                  fontWeight: FontWeight.w600,
-                  fontVariations: const [FontVariation.weight(600)])),
+          LwLabel(title),
           const SizedBox(height: 8),
           Container(
-            decoration: BoxDecoration(
-              color: const Color(0xFF161616),
-              borderRadius: BorderRadius.circular(16),
-            ),
+            decoration: const LwCardDecoration(radius: LwRadius.panel),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
             child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1128,12 +1113,12 @@ class _Field extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: t.labelMedium?.copyWith(color: textSecondary)),
+          Text(label, style: t.labelMedium?.copyWith(color: LwColors.text2)),
           const SizedBox(height: 2),
           Text(value,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: t.bodyMedium?.copyWith(color: textPrimary)),
+              style: t.bodyMedium?.copyWith(color: LwColors.text)),
         ],
       ),
     );

@@ -9,6 +9,7 @@ import '../cards/cards_widgets.dart' show TokenScanPage;
 import 'wapu_account.dart';
 import 'wapu_api.dart';
 import 'wapu_error_text.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// The fallback copy of [wapuErrorKey]: also what a failed storage read or
 /// write says.
@@ -245,14 +246,14 @@ class _WapuSettingsScreenState extends State<WapuSettingsScreen> {
                   children: [
                     IconButton(
                       key: const Key('wapu-key-scan'),
-                      icon: const Icon(Icons.qr_code_scanner),
+                      icon: const Icon(LucideIcons.scanQrCode),
                       tooltip: context.tr('Escanear la API key'),
                       onPressed: _scan,
                     ),
                     IconButton(
                       key: const Key('wapu-key-visibility'),
-                      icon: Icon(
-                          _showKey ? Icons.visibility_off : Icons.visibility),
+                      icon:
+                          Icon(_showKey ? LucideIcons.eyeOff : LucideIcons.eye),
                       tooltip: _showKey
                           ? context.tr('Ocultar la API key')
                           : context.tr('Mostrar la API key'),
@@ -323,7 +324,6 @@ InputDecoration _decoration(String label, {String? hint, Widget? suffix}) =>
       suffixIcon: suffix,
       floatingLabelBehavior: FloatingLabelBehavior.always,
       filled: true,
-      fillColor: AppColors.surface,
       border: const UnderlineInputBorder(
         borderSide: BorderSide.none,
         borderRadius: BorderRadius.all(Radius.circular(12)),

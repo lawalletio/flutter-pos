@@ -13,6 +13,7 @@ import '../../data/pricing/pricing_service.dart';
 import '../../domain/config/currencies.dart';
 import '../../domain/config/formatter.dart';
 import '../../domain/config/selected_currency.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// The invoice / QR screen shown while charging.
 ///
@@ -148,10 +149,10 @@ class _InvoiceViewState extends State<InvoiceView>
                 child: AnimatedSwitcher(
                   duration: const Duration(milliseconds: 400),
                   child: (ready && widget.nfcAvailable)
-                      ? Icon(Icons.contactless_outlined,
+                      ? Icon(LucideIcons.nfc,
                           key: const ValueKey('nfc'),
                           size: 24,
-                          color: AppColors.primary,
+                          color: AppColors.primaryLight,
                           semanticLabel:
                               context.tr('Acercá la tarjeta para pagar'))
                       : const SizedBox.shrink(key: ValueKey('nonfc')),
@@ -168,8 +169,11 @@ class _InvoiceViewState extends State<InvoiceView>
           ListenableBuilder(
             listenable: Listenable.merge([pricing.notifier, selectedCurrency]),
             builder: (context, _) => Text(_amountLabel(),
-                style:
-                    const TextStyle(fontSize: 34, fontWeight: FontWeight.w700)),
+                style: const TextStyle(
+                    fontSize: 36,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: -1,
+                    height: 1.05)),
           ),
         ),
         const SizedBox(height: 4),
@@ -209,7 +213,7 @@ class _InvoiceViewState extends State<InvoiceView>
                 Expanded(
                   child: TextButton.icon(
                     onPressed: ready ? widget.onAddTab : null,
-                    icon: const Icon(Icons.add_card, size: 18),
+                    icon: const Icon(LucideIcons.listPlus, size: 18),
                     label: Text(context.tr('Agregar a tab')),
                   ),
                 ),
@@ -245,8 +249,11 @@ class _InvoiceViewState extends State<InvoiceView>
   Widget _qrCard(bool ready) {
     final screenW = MediaQuery.of(context).size.width;
     return LayoutBuilder(
-      builder: (context, box) => _qrCardSized(
-          ready, screenW, math.min(screenW - 50, box.maxHeight)),
+      // Centred, so on a tall screen the card stays square instead of
+      // stretching to the space the column leaves.
+      builder: (context, box) => Center(
+          child: _qrCardSized(
+              ready, screenW, math.min(screenW - 50, box.maxHeight))),
     );
   }
 
@@ -262,14 +269,16 @@ class _InvoiceViewState extends State<InvoiceView>
             height: card,
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-                color: Colors.white, borderRadius: BorderRadius.circular(16)),
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(LwRadius.panel)),
             child: AnimatedSwitcher(
               duration: const Duration(milliseconds: 320),
               transitionBuilder: (child, anim) => FadeTransition(
                 opacity: anim,
                 child: ScaleTransition(
                   scale: Tween<double>(begin: 0.94, end: 1.0).animate(
-                      CurvedAnimation(parent: anim, curve: Curves.easeOutCubic)),
+                      CurvedAnimation(
+                          parent: anim, curve: Curves.easeOutCubic)),
                   child: child,
                 ),
               ),
@@ -336,22 +345,20 @@ class _QrScrambleState extends State<_QrScramble> {
         alignment: Alignment.center,
         children: [
           Positioned.fill(
-            child: CustomPaint(painter: _QrScramblePainter(cells: _cells, n: _n)),
+            child:
+                CustomPaint(painter: _QrScramblePainter(cells: _cells, n: _n)),
           ),
           // A spinner over the centre, on a soft white disc so it stays legible
           // against the scrambling modules.
           Container(
             width: 64,
             height: 64,
+            // A rim, not a blurred shadow: the scramble repaints under it
+            // eleven times a second.
             decoration: BoxDecoration(
               color: Colors.white,
               shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.15),
-                  blurRadius: 12,
-                ),
-              ],
+              border: Border.all(color: const Color(0x1F000000)),
             ),
             alignment: Alignment.center,
             child: const SizedBox(
@@ -376,7 +383,7 @@ class _QrScramblePainter extends CustomPainter {
   final int n;
 
   static const int _finder = 7;
-  static const Color _dark = Color(0xFF1C1C1C);
+  static const Color _dark = LwColors.night;
 
   bool _inFinder(int r, int c) {
     final tl = r < _finder && c < _finder;

@@ -6,6 +6,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'i18n.dart';
 import 'theme.dart';
 import 'ui.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Self-update from the GitHub releases (Android sideloads only; Play installs
 /// and iOS update through their store).
@@ -161,7 +162,6 @@ class _UpdateDialogState extends State<_UpdateDialog> {
     return PopScope(
       canPop: !downloading,
       child: AlertDialog(
-        backgroundColor: AppColors.surface,
         title: Text('${context.tr('Nueva versión')} ${widget.update.version}'),
         content: SingleChildScrollView(
           child: Column(
@@ -181,7 +181,7 @@ class _UpdateDialogState extends State<_UpdateDialog> {
                 const SizedBox(height: 12),
                 Text(_error!,
                     softWrap: true,
-                    style: const TextStyle(color: Colors.redAccent)),
+                    style: const TextStyle(color: AppColors.error)),
               ],
             ],
           ),
@@ -256,7 +256,7 @@ class _CheckUpdatesButtonState extends State<CheckUpdatesButton> {
                       ? const SizedBox.square(
                           dimension: 16,
                           child: CircularProgressIndicator(strokeWidth: 2))
-                      : const Icon(Icons.system_update_rounded, size: 18),
+                      : const Icon(LucideIcons.download, size: 18),
                   label: Text(context.tr('Buscar actualizaciones'),
                       style: const TextStyle(fontSize: 13)),
                 ),

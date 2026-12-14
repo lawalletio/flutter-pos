@@ -209,7 +209,7 @@ class WapuStatusView extends StatelessWidget {
     return [
       _title(
         '${context.tr('¡Listo! El cliente recibió ')}$sats sats',
-        color: AppColors.primary,
+        color: AppColors.success,
       ),
       WapuReceipt(order: order),
       _newSale(context),
@@ -249,7 +249,7 @@ class WapuStatusView extends StatelessWidget {
           textAlign: TextAlign.center,
           softWrap: true,
           style: TextStyle(
-              fontSize: 24, fontWeight: FontWeight.w700, color: color),
+              fontSize: 24, fontWeight: FontWeight.w600, color: color),
         ),
       );
 
@@ -285,7 +285,7 @@ class WapuStatusView extends StatelessWidget {
                   value,
                   softWrap: true,
                   style: const TextStyle(
-                      fontSize: 22, fontWeight: FontWeight.w700),
+                      fontSize: 22, fontWeight: FontWeight.w600),
                 ),
               ],
             ),

@@ -23,34 +23,19 @@ import '../features/wapu/wapu_history_screen.dart';
 import '../features/wapu/wapu_screen.dart';
 import '../features/wapu/wapu_settings_screen.dart';
 import 'flow_lock.dart';
+import 'theme.dart';
 
-/// A fast, smooth transition applied to every route change: the incoming page
-/// fades in while easing up from a slight scale/offset — snappy enough for a POS
-/// yet polished.
+/// Every route changes with the brand's screen transition.
 Page<void> _page(Widget child) => CustomTransitionPage<void>(
       child: child,
-      transitionDuration: const Duration(milliseconds: 240),
-      reverseTransitionDuration: const Duration(milliseconds: 190),
-      transitionsBuilder: (context, animation, secondaryAnimation, child) {
-        final curved = CurvedAnimation(
-          parent: animation,
-          curve: Curves.easeOutCubic,
-          reverseCurve: Curves.easeInCubic,
-        );
-        return FadeTransition(
-          opacity: curved,
-          child: ScaleTransition(
-            scale: Tween<double>(begin: 0.97, end: 1.0).animate(curved),
-            child: SlideTransition(
-              position: Tween<Offset>(
-                begin: const Offset(0, 0.015),
-                end: Offset.zero,
-              ).animate(curved),
-              child: child,
-            ),
-          ),
-        );
-      },
+      transitionDuration: LwMotion.base,
+      reverseTransitionDuration: LwMotion.fast,
+      transitionsBuilder: (context, animation, secondaryAnimation, child) =>
+          LwPageTransition(
+        animation: animation,
+        secondaryAnimation: secondaryAnimation,
+        child: child,
+      ),
     );
 
 final appRouter = GoRouter(

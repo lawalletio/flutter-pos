@@ -10,6 +10,7 @@ import '../../core/widgets.dart';
 import '../../domain/config/currencies.dart';
 import '../../domain/config/formatter.dart';
 import 'wapu_api.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Pesos with dots between the thousands and a comma before the cents.
 final _pesosAndCents = NumberFormat.decimalPattern('es_AR')
@@ -59,15 +60,13 @@ class WapuReceipt extends StatelessWidget {
         ),
       _ => ('Vencida', 'Depósito esperado'),
     };
-    final divider =
-        Divider(height: 24, color: AppColors.muted.withValues(alpha: 0.3));
+    final divider = Divider(height: 24);
     return Padding(
       padding: const EdgeInsets.only(top: 16),
       // A Material, not a colored Container, so the buttons' ink shows on it.
-      child: Material(
+      child: LwSurface(
         key: const Key('wapu-receipt'),
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
+        radius: LwRadius.panel,
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -140,13 +139,13 @@ class WapuReceipt extends StatelessWidget {
                 IconButton(
                   key: const Key('wapu-copy-id'),
                   tooltip: context.tr('Copiar').toUpperCase(),
-                  icon: const Icon(Icons.copy_rounded),
+                  icon: const Icon(LucideIcons.copy),
                   onPressed: () => _copyId(context),
                 ),
                 IconButton(
                   key: const Key('wapu-id-qr'),
                   tooltip: context.tr('Mostrar QR').toUpperCase(),
-                  icon: const Icon(Icons.qr_code_2),
+                  icon: const Icon(LucideIcons.qrCode),
                   onPressed: () => _showQr(context),
                 ),
               ],
@@ -173,7 +172,6 @@ class WapuReceipt extends StatelessWidget {
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.surface,
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

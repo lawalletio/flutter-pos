@@ -8,6 +8,7 @@ import 'package:lawallet_pos/core/widgets.dart';
 import 'package:lawallet_pos/features/wapu/wapu_api.dart';
 import 'package:lawallet_pos/features/wapu/wapu_receipt.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 const _id = '382932db-f7c0-43c3-9ba1-a9f95836421e';
 
@@ -370,7 +371,7 @@ void main() {
         await show(tester, _order(), english: english);
         expect(find.byTooltip(tip), findsOneWidget);
         expect(tester.widget<IconButton>(copyId).icon,
-            isA<Icon>().having((i) => i.icon, 'icon', Icons.copy_rounded));
+            isA<Icon>().having((i) => i.icon, 'icon', LucideIcons.copy));
 
         await tester.tap(copyId);
         await tester.pump();
@@ -393,7 +394,7 @@ void main() {
         await show(tester, _order(), english: english);
         expect(find.byTooltip(tip), findsOneWidget);
         expect(tester.widget<IconButton>(idQr).icon,
-            isA<Icon>().having((i) => i.icon, 'icon', Icons.qr_code_2));
+            isA<Icon>().having((i) => i.icon, 'icon', LucideIcons.qrCode));
         expect(find.byType(AlertDialog), findsNothing);
 
         await tester.tap(idQr);

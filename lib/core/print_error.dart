@@ -25,13 +25,11 @@ Future<bool> printOrAskToContinue(
       builder: (ctx) => PopScope(
         canPop: false,
         child: AlertDialog(
-          backgroundColor: AppColors.surface,
           title: Text(ctx.tr('Error de impresión')),
           content: Text(result.message, softWrap: true),
           actions: [
             TextButton(
-              onPressed: () =>
-                  Navigator.of(ctx).pop(_PrintErrorAction.proceed),
+              onPressed: () => Navigator.of(ctx).pop(_PrintErrorAction.proceed),
               child: Text(ctx.tr('Seguir'),
                   style: const TextStyle(color: AppColors.muted)),
             ),

@@ -4,6 +4,7 @@ import '../../core/ui.dart';
 import '../../core/widgets.dart';
 import '../../data/nostr/relay_list.dart';
 import '../../data/nostr/relay_sync_service.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Progress and log of the relay replication pass.
 ///
@@ -62,10 +63,7 @@ class RelaySyncScreen extends StatelessWidget {
     final running = r.isRunning;
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-      ),
+      decoration: LwCardDecoration(radius: LwRadius.control),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -80,12 +78,12 @@ class RelaySyncScreen extends StatelessWidget {
               else
                 Icon(
                   r.phase == SyncPhase.failed
-                      ? Icons.error_outline
-                      : Icons.check_circle_outline,
+                      ? LucideIcons.circleAlert
+                      : LucideIcons.circleCheck,
                   size: 18,
                   color: r.phase == SyncPhase.failed
                       ? AppColors.error
-                      : AppColors.primary,
+                      : AppColors.success,
                 ),
               const SizedBox(width: 8),
               Expanded(
@@ -93,7 +91,7 @@ class RelaySyncScreen extends StatelessWidget {
                   running
                       ? '${context.tr('Sincronizando')} ${r.relaysDone}/${r.relayCount}'
                       : context.tr('Sincronización completa'),
-                  style: const TextStyle(fontWeight: FontWeight.w700),
+                  style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
               ),
             ],
@@ -134,7 +132,7 @@ class RelaySyncScreen extends StatelessWidget {
         children: [
           Text(value,
               style:
-                  const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                  const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
           Text(label,
               style: const TextStyle(color: AppColors.muted, fontSize: 12)),
         ],
@@ -142,14 +140,7 @@ class RelaySyncScreen extends StatelessWidget {
 
   Widget _sectionLabel(String text) => Padding(
         padding: const EdgeInsets.only(bottom: 6),
-        child: Text(
-          text.toUpperCase(),
-          style: const TextStyle(
-              color: AppColors.muted,
-              fontSize: 13,
-              letterSpacing: 1.1,
-              fontWeight: FontWeight.w600),
-        ),
+        child: LwLabel(text),
       );
 
   Widget _relayRow(RelayEntry e) {
@@ -161,7 +152,7 @@ class RelaySyncScreen extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 5),
       child: Row(
         children: [
-          const Icon(Icons.dns_outlined, size: 15, color: AppColors.muted),
+          const Icon(LucideIcons.server, size: 15, color: AppColors.muted),
           const SizedBox(width: 8),
           Expanded(
             child: Text(e.url.replaceFirst('wss://', ''),

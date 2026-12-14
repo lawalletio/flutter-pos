@@ -14,6 +14,7 @@ import '../../domain/coupon/coupon.dart';
 import '../../domain/order/current_order.dart';
 import '../../domain/order/order_reset.dart';
 import '../../domain/order/product.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Where the products on screen came from — drives the banners and the empty
 /// states, which are the only signal an operator gets that they may be looking
@@ -263,7 +264,7 @@ class _MenuScreenState extends State<MenuScreen> {
         lockFlow: '/cart',
         actions: [
           IconButton(
-            tooltip: context.tr('Actualizar menú').toUpperCase(),
+            tooltip: context.tr('Actualizar menú'),
             onPressed: _refreshing ? null : _refresh,
             icon: _refreshing
                 ? const SizedBox(
@@ -271,7 +272,7 @@ class _MenuScreenState extends State<MenuScreen> {
                     height: 22,
                     child: CircularProgressIndicator(strokeWidth: 2.4),
                   )
-                : const Icon(Icons.refresh, size: 26),
+                : const Icon(LucideIcons.refreshCw, size: 26),
           ),
         ],
       ),
@@ -288,15 +289,7 @@ class _MenuScreenState extends State<MenuScreen> {
                       for (final catId in orderedCatIds) ...[
                         Padding(
                           padding: const EdgeInsets.fromLTRB(0, 14, 0, 8),
-                          child: Text(
-                            (catName[catId] ?? context.tr('Otros'))
-                                .toUpperCase(),
-                            style: const TextStyle(
-                                color: AppColors.muted,
-                                fontSize: 14,
-                                letterSpacing: 1.1,
-                                fontWeight: FontWeight.w600),
-                          ),
+                          child: LwLabel(catName[catId] ?? context.tr('Otros')),
                         ),
                         ...grouped[catId]!.map(_productTile),
                       ],
@@ -313,21 +306,23 @@ class _MenuScreenState extends State<MenuScreen> {
                     // Clear cart (trash + count).
                     Material(
                       color: AppColors.error.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(12),
+                      shape: StadiumBorder(
+                          side: BorderSide(
+                              color: AppColors.error.withValues(alpha: 0.4))),
+                      clipBehavior: Clip.antiAlias,
                       child: InkWell(
-                        borderRadius: BorderRadius.circular(12),
                         onTap: _clear,
                         child: Padding(
                           padding: const EdgeInsets.symmetric(
                               horizontal: 16, vertical: 16),
                           child: Row(children: [
-                            const Icon(Icons.delete_outline,
+                            const Icon(LucideIcons.trash2,
                                 color: AppColors.error, size: 20),
                             const SizedBox(width: 6),
                             Text('$_itemCount',
                                 style: const TextStyle(
                                     color: AppColors.error,
-                                    fontWeight: FontWeight.w700)),
+                                    fontWeight: FontWeight.w600)),
                           ]),
                         ),
                       ),
@@ -364,14 +359,15 @@ class _MenuScreenState extends State<MenuScreen> {
     return [
       if (_source == _Source.cache && at != null)
         _Notice(
-          icon: Icons.cloud_off,
+          icon: LucideIcons.cloudOff,
           text: '${context.tr('Sin conexión')} · '
               '${context.tr('actualizado')} ${_ago(at)}',
         ),
       if (_unsellable > 0)
         _Notice(
-          icon: Icons.info_outline,
-          text: '$_unsellable ${context.tr(_unsellable == 1 ? 'producto oculto (precio no soportado)' : 'productos ocultos (precio no soportado)')}',
+          icon: LucideIcons.info,
+          text:
+              '$_unsellable ${context.tr(_unsellable == 1 ? 'producto oculto (precio no soportado)' : 'productos ocultos (precio no soportado)')}',
         ),
     ];
   }
@@ -383,7 +379,7 @@ class _MenuScreenState extends State<MenuScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(offline ? Icons.cloud_off : Icons.storefront_outlined,
+            Icon(offline ? LucideIcons.cloudOff : LucideIcons.store,
                 size: 48, color: AppColors.muted),
             const SizedBox(height: 12),
             Text(
@@ -407,7 +403,7 @@ class _MenuScreenState extends State<MenuScreen> {
             const SizedBox(height: 18),
             FilledButton.icon(
               onPressed: () => context.push('/paydesk'),
-              icon: const Icon(Icons.calculate_outlined, size: 18),
+              icon: const Icon(LucideIcons.calculator, size: 18),
               label: Text(context.tr('Caja registradora')),
             ),
           ],
@@ -419,7 +415,6 @@ class _MenuScreenState extends State<MenuScreen> {
   void _openCartSheet() {
     showModalBottomSheet(
       context: context,
-      backgroundColor: AppColors.background,
       showDragHandle: true,
       builder: (ctx) => Padding(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
@@ -429,7 +424,7 @@ class _MenuScreenState extends State<MenuScreen> {
           children: [
             Text(context.tr('Resumen de compra'),
                 style:
-                    const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                    const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
             const SizedBox(height: 12),
             ..._cart.values.map((l) => Padding(
                   padding: const EdgeInsets.symmetric(vertical: 6),
@@ -442,7 +437,8 @@ class _MenuScreenState extends State<MenuScreen> {
                             Text(l.product.name,
                                 style: const TextStyle(
                                     fontWeight: FontWeight.w600)),
-                            Text('${l.qty} ${context.tr(l.qty == 1 ? 'unidad' : 'unidades')}',
+                            Text(
+                                '${l.qty} ${context.tr(l.qty == 1 ? 'unidad' : 'unidades')}',
                                 style: const TextStyle(
                                     color: AppColors.muted, fontSize: 12)),
                           ],
@@ -512,7 +508,8 @@ class _MenuScreenState extends State<MenuScreen> {
         : const <DiscountEntry>[];
     if (off.isEmpty) return coupon.name;
     return off
-        .map((e) => '−${e.currency.code} ${formatToPreference(e.currency, e.amount)}')
+        .map((e) =>
+            '−${e.currency.code} ${formatToPreference(e.currency, e.amount)}')
         .join(' ');
   }
 
@@ -523,26 +520,18 @@ class _MenuScreenState extends State<MenuScreen> {
     // stronger the emphasis.
     final inCart = qty >= 1;
     final many = qty > 1;
-    final bg = many
-        ? AppColors.primary.withValues(alpha: 0.20)
-        : inCart
-            ? AppColors.primary.withValues(alpha: 0.10)
-            : AppColors.surface;
-    final border = many
-        ? Border.all(color: AppColors.primary.withValues(alpha: 0.6), width: 1.5)
-        : inCart
-            ? Border.all(color: AppColors.primary.withValues(alpha: 0.3))
-            : null;
-
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 160),
-      curve: Curves.easeOut,
+      duration: LwMotion.control,
       margin: const EdgeInsets.only(bottom: 10),
       clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(14),
-        border: border,
+      // In the cart the card lights up in the tone, brighter past one unit.
+      decoration: LwCardDecoration(
+        radius: LwRadius.panel,
+        lit: !inCart
+            ? null
+            : many
+                ? context.tone.light
+                : context.tone.dark,
       ),
       // Tapping anywhere on the tile adds the product (same as the + button).
       child: Material(
@@ -564,25 +553,26 @@ class _MenuScreenState extends State<MenuScreen> {
                       Text(_priceLabel(p, p.priceValue),
                           style: TextStyle(
                               color: p.coupon != null
-                                  ? AppColors.primary
+                                  ? AppColors.primaryLight
                                   : AppColors.muted,
                               fontSize: 15)),
                     ],
                   ),
                 ),
                 if (qty > 0) ...[
-                  _RoundBtn(icon: Icons.remove, onTap: () => _remove(p)),
+                  _RoundBtn(icon: LucideIcons.minus, onTap: () => _remove(p)),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     child: Text('$qty',
                         style: TextStyle(
                             fontSize: 19,
-                            fontWeight: FontWeight.w700,
-                            color: inCart ? AppColors.primary : null)),
+                            fontWeight: FontWeight.w600,
+                            color: inCart ? AppColors.primaryLight : null)),
                   ),
                 ],
                 _RoundBtn(
-                    icon: Icons.add, onTap: _atMax(p) ? null : () => _add(p)),
+                    icon: LucideIcons.plus,
+                    onTap: _atMax(p) ? null : () => _add(p)),
               ],
             ),
           ),
@@ -625,8 +615,8 @@ class _RoundBtn extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.background,
-      shape: const CircleBorder(),
+      color: LwColors.glass,
+      shape: const CircleBorder(side: BorderSide(color: LwColors.rimStrong)),
       child: InkWell(
         customBorder: const CircleBorder(),
         onTap: onTap,
@@ -634,7 +624,7 @@ class _RoundBtn extends StatelessWidget {
           padding: const EdgeInsets.all(10),
           child: Icon(icon,
               size: 24,
-              color: onTap == null ? AppColors.muted : AppColors.primary),
+              color: onTap == null ? LwColors.text3 : AppColors.primaryLight),
         ),
       ),
     );

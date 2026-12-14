@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lawallet_pos/core/flow_lock.dart';
+import 'package:lawallet_pos/core/theme.dart';
 import 'package:lawallet_pos/core/widgets.dart' show BakedQr;
 import 'package:lawallet_pos/domain/config/miniapp_pin.dart';
 import 'package:lawallet_pos/features/cards/cards_api.dart';
@@ -23,6 +24,7 @@ import 'package:lawallet_pos/features/payment/nfc_charging_view.dart';
 import 'package:lawallet_pos/data/lnurl/bech32_lnurl.dart';
 import 'package:lawallet_pos/data/pricing/pricing_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 String jwt(Map<String, Object?> claims) {
   String seg(Object o) =>
@@ -519,7 +521,11 @@ void main() {
 
   group('top-up invoice', () {
     const topUpCard = CardDetail(
-        id: 'abc-1', status: 'Activated', owned: true, blocked: false, disabled: false);
+        id: 'abc-1',
+        status: 'Activated',
+        owned: true,
+        blocked: false,
+        disabled: false);
     final printed = <Map>[];
     late StreamController<String> taps;
     var done = false;
@@ -561,7 +567,7 @@ void main() {
         'GET /api/cards/abc-1/owner': (200, {...owner, 'balanceSats': 21}),
       });
       await tester.pumpWidget(MaterialApp(
-        theme: buildCardsTheme(),
+        theme: buildAppTheme(),
         home: Scaffold(
           body: TopUpView(
             card: topUpCard,
@@ -642,7 +648,7 @@ void main() {
       final app = await pumpTopUp(tester, lnurl);
       await charge(tester, app.run, '5');
       lnurl.settled = true;
-      final check = find.text('CHECK EVENT', findRichText: true);
+      final check = find.text('Check event', findRichText: true);
       await tester.ensureVisible(check);
       await tester.pump();
       await tester.tap(check);
@@ -715,7 +721,7 @@ void main() {
           await pumpTopUp(tester, FakeLnurl(fail: StateError('socket')));
       await charge(tester, app.run, '5');
       expect(find.textContaining('invoice', findRichText: true), findsWidgets);
-      expect(find.byIcon(Icons.error_outline), findsOneWidget);
+      expect(find.byIcon(LucideIcons.circleAlert), findsOneWidget);
     });
   });
 
@@ -750,7 +756,7 @@ void main() {
     await app.settle();
     expect(find.byKey(const Key('cards-recover')), findsNothing,
         reason: 'RECOVER hidden when no SUN proof');
-    expect(find.text('ACTIVATE'), findsOneWidget);
+    expect(find.text('Activate'), findsOneWidget);
   });
 
   testWidgets('RECOVER is hidden when owner disabled recovery', (tester) async {
@@ -811,10 +817,7 @@ void main() {
         tester,
         FakeNet({
           'GET /api/cards/abc-1': (200, {'id': 'abc-1', 'username': 'a'}),
-          'GET /api/cards/abc-1/owner': (
-            200,
-            {...owner, 'cardDisabled': true}
-          ),
+          'GET /api/cards/abc-1/owner': (200, {...owner, 'cardDisabled': true}),
         }));
     app.tap(cardUrl);
     await app.settle();
@@ -854,7 +857,8 @@ void main() {
         reason: 'RECOVER shown in row when recoverable');
   });
 
-  testWidgets('RECOVER is hidden when cardRecoveryEnabled is missing (fail-closed)',
+  testWidgets(
+      'RECOVER is hidden when cardRecoveryEnabled is missing (fail-closed)',
       (tester) async {
     final app = await pumpCards(
         tester,
@@ -873,7 +877,8 @@ void main() {
     app.tap(cardUrl);
     await app.settle();
     expect(find.byKey(const Key('cards-recover')), findsNothing,
-        reason: 'RECOVER hidden when cardRecoveryEnabled is missing (fail-closed)');
+        reason:
+            'RECOVER hidden when cardRecoveryEnabled is missing (fail-closed)');
   });
 
   testWidgets('RECOVER shown when cardRecoveryEnabled is explicitly true',
@@ -925,7 +930,7 @@ void main() {
     await tester.pump();
     expect(CardsAuth.instance.autoPrint.value, isTrue);
 
-    await tester.tap(find.byIcon(Icons.close));
+    await tester.tap(find.byIcon(LucideIcons.x));
     await tester.pump();
     expect(find.text('Tap your card'), findsOneWidget);
 
@@ -1013,7 +1018,7 @@ void main() {
     }
 
     await openScanner();
-    await tester.tap(find.byIcon(Icons.close).last);
+    await tester.tap(find.byIcon(LucideIcons.x).last);
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(find.byType(TokenScanPage), findsNothing);
@@ -1073,8 +1078,7 @@ void main() {
       expect(net.calls, contains('POST /api/cards/abc-1/recovery-tokens'));
     });
 
-    testWidgets('PIN set + cancel => no POST, stays on detail',
-        (tester) async {
+    testWidgets('PIN set + cancel => no POST, stays on detail', (tester) async {
       miniappPin.value = '1234';
       final net = FakeNet({
         'GET /api/cards/abc-1': (200, {'id': 'abc-1', 'username': 'a'}),
@@ -1097,7 +1101,8 @@ void main() {
       await tester.tap(find.byKey(const Key('pin-cancel')));
       await tester.pump();
       expect(find.byKey(const Key('miniapp-pin')), findsNothing);
-      expect(net.calls, isNot(contains('POST /api/cards/abc-1/recovery-tokens')),
+      expect(
+          net.calls, isNot(contains('POST /api/cards/abc-1/recovery-tokens')),
           reason: 'no POST when PIN dialog cancelled');
       expect(find.byKey(const Key('cards-recover')), findsOneWidget,
           reason: 'stays on detail view');
@@ -1125,8 +1130,9 @@ void main() {
       await tester.tap(find.text('Recuperar'));
       await tester.pump();
 
-      expect(find.text('PIN INCORRECTO'), findsOneWidget);
-      expect(net.calls, isNot(contains('POST /api/cards/abc-1/recovery-tokens')),
+      expect(find.text('PIN incorrecto'), findsOneWidget);
+      expect(
+          net.calls, isNot(contains('POST /api/cards/abc-1/recovery-tokens')),
           reason: 'no POST when wrong PIN');
       expect(find.byKey(const Key('miniapp-pin')), findsOneWidget,
           reason: 'PIN dialog stays open for retry');

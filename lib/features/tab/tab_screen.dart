@@ -7,6 +7,7 @@ import '../../data/mock/mock_data.dart';
 import '../../data/pricing/pricing_service.dart';
 import '../../domain/config/currencies.dart';
 import '../../domain/config/formatter.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Tab — open customer accounts (mock). Tap a tab to charge it (routes through
 /// tip when enabled); "Borrar todo" clears all with a confirmation.
@@ -39,7 +40,6 @@ class _TabScreenState extends State<TabScreen> {
   void _clearAll() {
     showModalBottomSheet(
       context: context,
-      backgroundColor: AppColors.background,
       showDragHandle: true,
       builder: (ctx) => Padding(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
@@ -48,10 +48,10 @@ class _TabScreenState extends State<TabScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(context.tr('¿Borrar todas las cuentas?'),
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                style:
+                    const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
             const SizedBox(height: 8),
-            Text(
-                context.tr('Esta acción no se puede deshacer.'),
+            Text(context.tr('Esta acción no se puede deshacer.'),
                 style: const TextStyle(color: AppColors.muted)),
             const SizedBox(height: 20),
             Row(
@@ -65,8 +65,7 @@ class _TabScreenState extends State<TabScreen> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: FilledButton(
-                    style: FilledButton.styleFrom(
-                        backgroundColor: AppColors.error),
+                    style: lwFilledStyle(LwColors.dangerStrong),
                     onPressed: () {
                       Navigator.of(ctx).pop();
                       setState(_tabs.clear);
@@ -97,9 +96,8 @@ class _TabScreenState extends State<TabScreen> {
                       separatorBuilder: (_, __) => const SizedBox(height: 10),
                       itemBuilder: (c, i) {
                         final t = _tabs[i];
-                        return Material(
-                          color: AppColors.surface,
-                          borderRadius: BorderRadius.circular(12),
+                        return LwSurface(
+                          radius: LwRadius.control,
                           child: InkWell(
                             borderRadius: BorderRadius.circular(12),
                             onTap: () => goCheckout(context,
@@ -116,7 +114,7 @@ class _TabScreenState extends State<TabScreen> {
                                         Text(t.name,
                                             style: const TextStyle(
                                                 fontSize: 17,
-                                                fontWeight: FontWeight.w700)),
+                                                fontWeight: FontWeight.w600)),
                                         const SizedBox(height: 4),
                                         Text(t.summary,
                                             style: const TextStyle(
@@ -131,7 +129,7 @@ class _TabScreenState extends State<TabScreen> {
                                       Text(
                                           '${formatToPreference(Currency.sat, t.amountSats)} sats',
                                           style: const TextStyle(
-                                              fontWeight: FontWeight.w700)),
+                                              fontWeight: FontWeight.w600)),
                                       Text(
                                           '${formatToPreference(Currency.ars, pricing.satsToFiat(t.amountSats, Currency.ars) ?? 0)} ARS',
                                           style: const TextStyle(
@@ -151,10 +149,9 @@ class _TabScreenState extends State<TabScreen> {
                   SizedBox(
                     width: double.infinity,
                     child: OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.error),
+                      style: lwGlassStyle(foreground: AppColors.error),
                       onPressed: _clearAll,
-                      icon: const Icon(Icons.delete_outline),
+                      icon: const Icon(LucideIcons.trash2),
                       label: Text(context.tr('Borrar todo')),
                     ),
                   ),

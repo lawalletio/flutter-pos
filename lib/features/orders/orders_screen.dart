@@ -11,8 +11,8 @@ import '../../domain/config/currencies.dart';
 import '../../domain/config/formatter.dart';
 import '../../domain/order/orders_store.dart';
 import 'recheck_modal.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-const Color _amber = Color(0xFFE0A82E);
 final DateFormat _df = DateFormat('dd/MM · HH:mm');
 
 /// Orders — persisted payment history (empty on a fresh install). Paid orders
@@ -25,20 +25,18 @@ class OrdersScreen extends StatelessWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.surface,
         title: Text(context.tr('¿Eliminar todas las órdenes?')),
-        content: Text(context.tr(
-            'Se borrará el historial de órdenes de esta sesión. '
-            'Esta acción no se puede deshacer.'),
+        content: Text(
+            context.tr('Se borrará el historial de órdenes de esta sesión. '
+                'Esta acción no se puede deshacer.'),
             softWrap: true),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(context.tr('Cancelar'),
-                style: const TextStyle(color: AppColors.muted)),
+            child: Text(context.tr('Cancelar')),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
+            style: lwFilledStyle(LwColors.dangerStrong, height: LwSize.button),
             onPressed: () => Navigator.of(ctx).pop(true),
             child: Text(context.tr('Eliminar todas')),
           ),
@@ -78,14 +76,9 @@ class OrdersScreen extends StatelessWidget {
                       SizedBox(
                         width: double.infinity,
                         child: OutlinedButton.icon(
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: AppColors.error,
-                            side: BorderSide(
-                                color:
-                                    AppColors.error.withValues(alpha: 0.5)),
-                          ),
+                          style: lwGlassStyle(foreground: AppColors.error),
                           onPressed: () => _confirmDeleteAll(context),
-                          icon: const Icon(Icons.delete_outline),
+                          icon: const Icon(LucideIcons.trash2),
                           label: Text(context.tr('Eliminar todas')),
                         ),
                       ),
@@ -103,13 +96,8 @@ class OrdersScreen extends StatelessWidget {
     final soldSats = paid.fold<int>(0, (s, o) => s + o.amountSats);
     final soldCount = paid.length;
     final ars = pricing.satsToFiat(soldSats, Currency.ars);
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.primary.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.primary.withValues(alpha: 0.35)),
-      ),
+    return LwCard(
+      lit: true,
       child: Row(
         children: [
           // Left: the sales count.
@@ -118,7 +106,7 @@ class OrdersScreen extends StatelessWidget {
             children: [
               Text('$soldCount',
                   style: const TextStyle(
-                      fontSize: 24, fontWeight: FontWeight.w800)),
+                      fontSize: 26, fontWeight: FontWeight.w600)),
               Text(context.tr(soldCount == 1 ? 'venta' : 'ventas'),
                   style: const TextStyle(color: AppColors.muted, fontSize: 12)),
             ],
@@ -128,15 +116,13 @@ class OrdersScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Text(context.tr('Total vendido'),
-                    style:
-                        const TextStyle(color: AppColors.muted, fontSize: 13)),
-                const SizedBox(height: 2),
+                LwLabel(context.tr('Total vendido')),
+                const SizedBox(height: LwSpace.s2),
                 Text('${formatToPreference(Currency.sat, soldSats)} sats',
                     style: const TextStyle(
                         fontSize: 26,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.primary)),
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: -0.6)),
                 if (ars != null)
                   Text('≈ ${formatToPreference(Currency.ars, ars)} ARS',
                       style: const TextStyle(
@@ -153,7 +139,7 @@ class OrdersScreen extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.receipt_long_outlined,
+            const Icon(LucideIcons.receiptText,
                 size: 48, color: AppColors.muted),
             const SizedBox(height: 12),
             Text(context.tr('Todavía no hay órdenes creadas.'),
@@ -181,16 +167,7 @@ class _OrderCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final ars = pricing.satsToFiat(order.amountSats, Currency.ars);
     final showRecheck = !order.isPaid && order.canRecheck;
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: order.isPaid
-              ? AppColors.primary.withValues(alpha: 0.35)
-              : Colors.white.withValues(alpha: 0.05),
-        ),
-      ),
+    return LwSurface(
       child: Column(
         children: [
           Padding(
@@ -205,7 +182,7 @@ class _OrderCard extends StatelessWidget {
                       Text(
                         '${formatToPreference(Currency.sat, order.amountSats)} sats',
                         style: const TextStyle(
-                            fontSize: 22, fontWeight: FontWeight.w800),
+                            fontSize: 22, fontWeight: FontWeight.w600),
                       ),
                       if (ars != null)
                         Text('≈ ${formatToPreference(Currency.ars, ars)} ARS',
@@ -216,12 +193,12 @@ class _OrderCard extends StatelessWidget {
                 ),
                 order.isPaid
                     ? _StatusChip(
-                        icon: Icons.check_circle_rounded,
-                        color: AppColors.primary,
+                        icon: LucideIcons.circleCheck,
+                        color: AppColors.success,
                         label: context.tr('Acreditado'))
                     : _StatusChip(
-                        icon: Icons.hourglass_top_rounded,
-                        color: _amber,
+                        icon: LucideIcons.hourglass,
+                        color: AppColors.warning,
                         label: context.tr('Pendiente')),
               ],
             ),
@@ -231,7 +208,7 @@ class _OrderCard extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Row(
                 children: [
-                  const Icon(Icons.shopping_bag_outlined,
+                  const Icon(LucideIcons.shoppingBag,
                       size: 14, color: AppColors.muted),
                   const SizedBox(width: 6),
                   Expanded(
@@ -248,7 +225,7 @@ class _OrderCard extends StatelessWidget {
           Container(
             height: 1,
             margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-            color: Colors.white.withValues(alpha: 0.06),
+            color: LwColors.hairline,
           ),
           // Prominent re-check action — the whole point of a pending order.
           // Full-width filled button (the button shape that paints reliably).
@@ -258,13 +235,10 @@ class _OrderCard extends StatelessWidget {
               child: SizedBox(
                 width: double.infinity,
                 child: FilledButton.icon(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: AppColors.onDark,
-                    minimumSize: const Size.fromHeight(46),
-                  ),
+                  style:
+                      lwFilledStyle(context.tone.tone, height: LwSize.button),
                   onPressed: () => _recheck(context),
-                  icon: const Icon(Icons.price_check_rounded, size: 20),
+                  icon: const Icon(LucideIcons.searchCheck, size: 20),
                   label: Text(context.tr('Checkear')),
                 ),
               ),
@@ -287,7 +261,7 @@ class _OrderCard extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.copy_rounded,
+                      const Icon(LucideIcons.copy,
                           size: 14, color: AppColors.muted),
                       const SizedBox(width: 4),
                       Text(
@@ -295,7 +269,9 @@ class _OrderCard extends StatelessWidget {
                             ? '${order.id.substring(0, 12)}…'
                             : order.id,
                         style: const TextStyle(
-                            color: AppColors.muted, fontSize: 12),
+                            fontFamily: LwFonts.mono,
+                            color: AppColors.muted,
+                            fontSize: 12),
                       ),
                     ],
                   ),
@@ -324,9 +300,10 @@ class _StatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(
+        decoration: ShapeDecoration(
           color: color.withValues(alpha: 0.14),
-          borderRadius: BorderRadius.circular(20),
+          shape: StadiumBorder(
+              side: BorderSide(color: color.withValues(alpha: 0.4))),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -335,7 +312,7 @@ class _StatusChip extends StatelessWidget {
             const SizedBox(width: 5),
             Text(label,
                 style: TextStyle(
-                    color: color, fontSize: 12, fontWeight: FontWeight.w700)),
+                    color: color, fontSize: 12, fontWeight: FontWeight.w600)),
           ],
         ),
       );
