@@ -78,7 +78,7 @@ class _PinDialogState extends State<_PinDialog> {
         textAlign: TextAlign.center,
         style: const TextStyle(fontSize: 28, letterSpacing: 8),
         decoration: InputDecoration(
-          errorText: _error == null ? null : context.tr(_error!).toUpperCase(),
+          errorText: _error == null ? null : context.tr(_error!),
         ),
         onSubmitted: (_) => _submit(),
       ),

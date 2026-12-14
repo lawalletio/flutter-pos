@@ -66,9 +66,8 @@ class _ZapeScreenState extends State<ZapeScreen> {
     onPaid: () => _paid(_gen),
     onPending: () => ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text(context.tr('Pago enviado, esperando confirmación…')))),
-    onError: (message) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(message, softWrap: true),
-        backgroundColor: AppColors.error)),
+    onError: (message) => ScaffoldMessenger.of(context)
+        .showSnackBar(lwToast(message, error: true)),
   );
 
   /// Bumped per invoice, so a late reply or a late paid signal from an
@@ -213,9 +212,6 @@ class _ZapeScreenState extends State<ZapeScreen> {
           height: 80,
           child: FilledButton(
             key: Key('zape-$sats'),
-            style: FilledButton.styleFrom(
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20))),
             onPressed: () => _charge(sats),
             child: Text(_satsStr(sats),
                 style:

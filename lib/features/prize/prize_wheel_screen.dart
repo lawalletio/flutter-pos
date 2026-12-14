@@ -16,6 +16,7 @@ import '../../domain/config/settings_state.dart';
 import '../../domain/order/order_reset.dart';
 import '../../domain/order/receipt_printer.dart';
 import '../../domain/prize/prize_wheel.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 const _prizeColors = <Color>[
   Color(0xFFFF2E63),
@@ -293,7 +294,9 @@ class _PrizeWheelScreenState extends State<PrizeWheelScreen>
     m.rays += dt * (0.035 + math.min(_speed, 25) * 0.004);
     m.beat = _beatFrom < 0
         ? 0
-        : math.pow(math.max(0, math.sin((_clock - _beatFrom) * math.pi / 0.36)), 2)
+        : math
+            .pow(
+                math.max(0, math.sin((_clock - _beatFrom) * math.pi / 0.36)), 2)
             .toDouble();
     if (m.glowIndex >= 0) {
       m.glow = m.mode == _Lights.win
@@ -438,7 +441,8 @@ class _PrizeWheelScreenState extends State<PrizeWheelScreen>
     // A finger that rested before lifting has no speed left to give.
     if (upAt - lastAt > const Duration(milliseconds: 80)) return 0;
     var i = _samples.length - 2;
-    while (i > 0 && lastAt - _samples[i].$1 < const Duration(milliseconds: 80)) {
+    while (
+        i > 0 && lastAt - _samples[i].$1 < const Duration(milliseconds: 80)) {
       i--;
     }
     final (firstAt, first) = _samples[i];
@@ -470,7 +474,8 @@ class _PrizeWheelScreenState extends State<PrizeWheelScreen>
   void _autoSpin() {
     if (!_canThrow) return;
     _clearResult();
-    _launch(kWheelMinFlingTurns * 2 * math.pi * (1.8 + _rng.nextDouble() * 1.5));
+    _launch(
+        kWheelMinFlingTurns * 2 * math.pi * (1.8 + _rng.nextDouble() * 1.5));
   }
 
   /// The result is drawn here, before the wheel moves.
@@ -797,8 +802,7 @@ class _PrizeWheelScreenState extends State<PrizeWheelScreen>
                       transitionBuilder: (child, animation) => FadeTransition(
                         opacity: animation,
                         child: ScaleTransition(
-                          scale:
-                              Tween(begin: 0.9, end: 1.0).animate(animation),
+                          scale: Tween(begin: 0.9, end: 1.0).animate(animation),
                           child: child,
                         ),
                       ),
@@ -1050,7 +1054,8 @@ void _paintLabel(Canvas canvas, _Geo g, String raw, double mid, double sweep) {
   for (var size = biggest; size >= 10; size--) {
     for (final lines in const [1, 2]) {
       final last = size <= 10 && lines == 2;
-      final fill = _labelPainter(text, size, lines, last, length, stroke: false);
+      final fill =
+          _labelPainter(text, size, lines, last, length, stroke: false);
       if (fill.didExceedMaxLines && !last) {
         fill.dispose();
         continue;
@@ -1063,7 +1068,8 @@ void _paintLabel(Canvas canvas, _Geo g, String raw, double mid, double sweep) {
         fill.dispose();
         continue;
       }
-      final stroke = _labelPainter(text, size, lines, last, length, stroke: true);
+      final stroke =
+          _labelPainter(text, size, lines, last, length, stroke: true);
       canvas.save();
       canvas.rotate(mid + math.pi);
       final at = Offset(-g.labelOuter, -fill.height / 2);
@@ -1132,7 +1138,11 @@ ui.Image _paintRays(_Geo g) {
       rays,
       Paint()
         ..shader = RadialGradient(
-          colors: const [Color(0x00FFD54A), Color(0x38FFD54A), Color(0x00FFD54A)],
+          colors: const [
+            Color(0x00FFD54A),
+            Color(0x38FFD54A),
+            Color(0x00FFD54A)
+          ],
           stops: [inner * 0.95, inner * 1.12, 1],
         ).createShader(bounds),
     );
@@ -1177,8 +1187,7 @@ ui.Image _paintBulb(_Geo g, double dpr) {
 Path _flapperPath(double cap, double length) => Path()
   ..moveTo(0, length)
   ..cubicTo(cap * 0.3, length * 0.72, cap * 1.02, length * 0.38, cap, 0)
-  ..arcTo(Rect.fromCircle(center: Offset.zero, radius: cap), 0, -math.pi,
-      false)
+  ..arcTo(Rect.fromCircle(center: Offset.zero, radius: cap), 0, -math.pi, false)
   ..cubicTo(-cap * 1.02, length * 0.38, -cap * 0.3, length * 0.72, 0, length)
   ..close();
 
@@ -1466,8 +1475,8 @@ class _RimPainter extends CustomPainter {
   double _brightness(int i) {
     final base = switch (motion.mode) {
       _Lights.chase => () {
-          final wave =
-              0.5 + 0.5 * math.sin(2 * math.pi * (motion.lights - i * 4 / _kBulbs));
+          final wave = 0.5 +
+              0.5 * math.sin(2 * math.pi * (motion.lights - i * 4 / _kBulbs));
           return 0.2 + 0.8 * wave * wave * wave;
         }(),
       _Lights.win => (i + (motion.lights * 2).floor()).isEven ? 1.0 : 0.12,
@@ -1503,13 +1512,14 @@ class _RimPainter extends CustomPainter {
       _colors.add(Color.fromRGBO(255, 255, 255, b.clamp(0.0, 1.0)));
     }
     if (_transforms.isNotEmpty) {
-      canvas.drawAtlas(
-          sprite, _transforms, _rects, _colors, BlendMode.modulate, null, _bulbs);
+      canvas.drawAtlas(sprite, _transforms, _rects, _colors, BlendMode.modulate,
+          null, _bulbs);
     }
     canvas.save();
     canvas.translate(g.pivot.dx, g.pivot.dy);
     canvas.rotate(_kDrawTurn + motion.flap);
-    canvas.drawImageRect(art.pointer, _whole(art.pointer), art.pointerRect, _pointer);
+    canvas.drawImageRect(
+        art.pointer, _whole(art.pointer), art.pointerRect, _pointer);
     canvas.restore();
   }
 
@@ -1589,7 +1599,7 @@ class _SwipeHand extends StatelessWidget {
               left: at.dx - 24,
               top: at.dy - 8,
               child: Icon(
-                Icons.touch_app_rounded,
+                LucideIcons.pointer,
                 size: 60,
                 color: Colors.white.withValues(alpha: fade),
                 shadows: [
@@ -1617,7 +1627,7 @@ class _StatusLine extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Icon(Icons.swipe_rounded, color: _goldLight, size: 30),
+        const Icon(LucideIcons.moveHorizontal, color: _goldLight, size: 30),
         const SizedBox(width: 12),
         Flexible(
           child: Text(
@@ -1833,7 +1843,8 @@ class _PrizeReveal extends StatelessWidget {
             borderRadius: BorderRadius.circular(30),
             border: Border.all(color: _gold, width: 3),
             boxShadow: const [
-              BoxShadow(color: Color(0x59FFD54A), blurRadius: 48, spreadRadius: 2),
+              BoxShadow(
+                  color: Color(0x59FFD54A), blurRadius: 48, spreadRadius: 2),
               BoxShadow(
                 color: Color(0x99000000),
                 blurRadius: 30,
@@ -1853,10 +1864,12 @@ class _PrizeReveal extends StatelessWidget {
                     center: Alignment(-0.3, -0.4),
                     colors: [_goldLight, _gold, Color(0xFFC88A12)],
                   ),
-                  boxShadow: [BoxShadow(color: Color(0x88FFD54A), blurRadius: 26)],
+                  boxShadow: [
+                    BoxShadow(color: Color(0x88FFD54A), blurRadius: 26)
+                  ],
                 ),
-                child: const Icon(Icons.emoji_events_rounded,
-                    size: 54, color: _goldInk),
+                child:
+                    const Icon(LucideIcons.trophy, size: 54, color: _goldInk),
               ),
               const SizedBox(height: 18),
               Text(
@@ -1948,7 +1961,7 @@ class _NoPrizes extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.casino_outlined, size: 64, color: AppColors.muted),
+            const Icon(LucideIcons.dices, size: 64, color: AppColors.muted),
             const SizedBox(height: 16),
             Text(
               context.tr('No hay premios'),

@@ -25,6 +25,7 @@ import 'package:lawallet_pos/features/wapu/wapu_screen.dart';
 import 'package:lawallet_pos/features/wapu/wapu_settings_screen.dart';
 import 'package:lawallet_pos/features/wapu/wapu_status_view.dart'
     show WapuStatusView;
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 const _me = 'shop@lacrypta.ar';
 const _other = 'other@lacrypta.ar';
@@ -605,7 +606,7 @@ void main() {
           reason: 'not sent back to the sale');
       expect(rowIds(tester), ['b']);
 
-      await tester.tap(find.byIcon(Icons.arrow_back));
+      await tester.tap(find.byIcon(LucideIcons.arrowLeft));
       await settle(tester);
       expect(find.byType(WapuHistoryScreen), findsNothing,
           reason: 'and not stuck there');
@@ -718,8 +719,8 @@ void main() {
 
       await pick(tester, 'a');
 
-      expect(find.text('¡Listo! El cliente recibió 17.000 sats'),
-          findsOneWidget);
+      expect(
+          find.text('¡Listo! El cliente recibió 17.000 sats'), findsOneWidget);
       expect(find.text(_hash), findsNothing,
           reason: 'the receipt has the order id, not the payment hash');
       expect(find.text('alias.a'), findsNothing);
@@ -981,7 +982,7 @@ void main() {
       await tester.tap(history);
       await settle(tester);
       expect(rowIds(tester), ['b']);
-      await tester.tap(find.byIcon(Icons.arrow_back));
+      await tester.tap(find.byIcon(LucideIcons.arrowLeft));
       await settle(tester);
 
       expect(find.byType(WapuHistoryScreen), findsNothing);

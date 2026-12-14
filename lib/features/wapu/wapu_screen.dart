@@ -25,6 +25,7 @@ import 'wapu_destination.dart';
 import 'wapu_error_text.dart';
 import 'wapu_receipt.dart' show shortDestination;
 import 'wapu_status_view.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Where the sale is: the customer's address, then the amount, then the order.
 enum _Step { destination, amount, status }
@@ -724,7 +725,6 @@ class _WapuScreenState extends State<WapuScreen> {
   Future<bool?> _askNewSale() => showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          backgroundColor: AppColors.surface,
           title: Text(ctx.tr('Nueva venta')),
           content: m.Text(
             ctx.tr('La orden queda abierta hasta que venza. '
@@ -819,7 +819,7 @@ class _WapuScreenState extends State<WapuScreen> {
               IconButton(
                 key: const Key('wapu-history'),
                 tooltip: context.tr('Historial').toUpperCase(),
-                icon: const Icon(Icons.history, size: 26),
+                icon: const Icon(LucideIcons.history, size: 26),
                 onPressed: _busy ? null : _openHistory,
               ),
             // Within reach on every step, and while the till is locked too:
@@ -828,7 +828,7 @@ class _WapuScreenState extends State<WapuScreen> {
               IconButton(
                 key: const Key('wapu-new-sale'),
                 tooltip: context.tr('Nueva venta').toUpperCase(),
-                icon: const Icon(Icons.add_circle_outline, size: 26),
+                icon: const Icon(LucideIcons.circlePlus, size: 26),
                 onPressed: _busy ? null : _newSale,
               ),
             // Nobody to keep a key for, and out of reach while the till is
@@ -842,7 +842,7 @@ class _WapuScreenState extends State<WapuScreen> {
                         key: const Key('wapu-config'),
                         tooltip:
                             context.tr('Configuración de Wapu').toUpperCase(),
-                        icon: const Icon(Icons.settings_outlined, size: 26),
+                        icon: const Icon(LucideIcons.settings, size: 26),
                         onPressed: _busy ? null : _openConfig,
                       ),
               ),
@@ -959,7 +959,6 @@ class _WapuScreenState extends State<WapuScreen> {
             hintText: context.tr('nombre@dominio.com'),
             floatingLabelBehavior: FloatingLabelBehavior.always,
             filled: true,
-            fillColor: AppColors.surface,
             border: const UnderlineInputBorder(
               borderSide: BorderSide.none,
               borderRadius: BorderRadius.all(Radius.circular(12)),
@@ -979,7 +978,7 @@ class _WapuScreenState extends State<WapuScreen> {
         const SizedBox(height: 16),
         OutlinedButton.icon(
           onPressed: waiting ? null : _scan,
-          icon: const Icon(Icons.qr_code_scanner),
+          icon: const Icon(LucideIcons.scanQrCode),
           label: Text(context.tr('Escanear QR')),
         ),
         const SizedBox(height: 12),
@@ -1015,11 +1014,6 @@ class _WapuScreenState extends State<WapuScreen> {
       children: [
         if (!fixed)
           SegmentedButton<_Mode>(
-            style: SegmentedButton.styleFrom(
-              backgroundColor: AppColors.surface,
-              selectedBackgroundColor: AppColors.primary,
-              selectedForegroundColor: Colors.black,
-            ),
             segments: const [
               ButtonSegment(
                 value: _Mode.ars,
@@ -1052,7 +1046,7 @@ class _WapuScreenState extends State<WapuScreen> {
                             ? '\$ ${_pesos.format(typed)}'
                             : _satsText(typed),
                         style: const TextStyle(
-                            fontSize: 44, fontWeight: FontWeight.w700),
+                            fontSize: 44, fontWeight: FontWeight.w600),
                       ),
                     ),
                   ),
@@ -1162,7 +1156,7 @@ class _WapuScreenState extends State<WapuScreen> {
           IconButton(
             key: const Key('wapu-quote-details'),
             tooltip: context.tr('Ver detalle').toUpperCase(),
-            icon: const Icon(Icons.info_outline, size: 22),
+            icon: const Icon(LucideIcons.info, size: 22),
             color: AppColors.muted,
             visualDensity: VisualDensity.compact, // 40 dp, not 48
             // Not while an order is being created: its card would be left
@@ -1183,14 +1177,13 @@ class _WapuScreenState extends State<WapuScreen> {
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.surface,
         title: Row(
           children: [
             Expanded(child: Text(ctx.tr('Detalle'))),
             IconButton(
               key: const Key('wapu-quote-details-close'),
               tooltip: ctx.tr('Cerrar').toUpperCase(),
-              icon: const Icon(Icons.close),
+              icon: const Icon(LucideIcons.x),
               onPressed: () => Navigator.of(ctx).pop(),
             ),
           ],

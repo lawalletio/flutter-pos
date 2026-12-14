@@ -6,6 +6,8 @@ import 'package:flutter/services.dart';
 import '../../core/i18n.dart';
 import '../../core/theme.dart';
 import '../../core/ui.dart';
+import '../../core/widgets.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Spectacular "payment credited" celebration: confetti burst + rain, an
 /// elastic pop-in check circle with expanding ripples, a stroke-drawn checkmark,
@@ -81,8 +83,8 @@ class _PaymentSuccessViewState extends State<PaymentSuccessView>
   bool _wheelArmed = false;
 
   static const _festive = [
+    AppColors.success,
     AppColors.primary,
-    Color(0xFFFFD166),
     Color(0xFFFFFFFF),
     Color(0xFF06D6A0),
     Color(0xFF9B8CFF),
@@ -120,8 +122,7 @@ class _PaymentSuccessViewState extends State<PaymentSuccessView>
         parent: _intro,
         curve: const Interval(0.45, 0.75, curve: Curves.easeInOut));
     _contentT = CurvedAnimation(
-        parent: _intro,
-        curve: const Interval(0.6, 1.0, curve: Curves.easeOut));
+        parent: _intro, curve: const Interval(0.6, 1.0, curve: Curves.easeOut));
 
     _prizeBeat = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 1100));
@@ -134,14 +135,15 @@ class _PaymentSuccessViewState extends State<PaymentSuccessView>
     // Pop slightly then shrink to nothing when the cashier taps print.
     _prizeOut = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 360));
-    _prizeOutScale = Tween<double>(begin: 1, end: 0).animate(CurvedAnimation(
-        parent: _prizeOut, curve: Curves.easeInBack));
+    _prizeOutScale = Tween<double>(begin: 1, end: 0)
+        .animate(CurvedAnimation(parent: _prizeOut, curve: Curves.easeInBack));
     _prizeOutFade = Tween<double>(begin: 1, end: 0).animate(CurvedAnimation(
         parent: _prizeOut,
         curve: const Interval(0.0, 0.75, curve: Curves.easeIn)));
     _prizeBurst =
         ConfettiController(duration: const Duration(milliseconds: 1400));
-    _prizeRain = ConfettiController(duration: const Duration(milliseconds: 2400));
+    _prizeRain =
+        ConfettiController(duration: const Duration(milliseconds: 2400));
     _wheelIn = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 880));
     _wheelLoop = AnimationController(
@@ -356,17 +358,11 @@ class _PaymentSuccessViewState extends State<PaymentSuccessView>
                             child: Container(
                               width: _hasPrize ? 100 : (offerWheel ? 84 : 120),
                               height: _hasPrize ? 100 : (offerWheel ? 84 : 120),
-                              decoration: BoxDecoration(
+                              // Green confirms. No glow: the rings carry it,
+                              // and a blur under a scale is redrawn a frame.
+                              decoration: const BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: AppColors.primary,
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: AppColors.primary
-                                        .withValues(alpha: 0.55),
-                                    blurRadius: 36,
-                                    spreadRadius: 4,
-                                  ),
-                                ],
+                                color: AppColors.success,
                               ),
                               child: AnimatedBuilder(
                                 animation: _checkDraw,
@@ -393,13 +389,15 @@ class _PaymentSuccessViewState extends State<PaymentSuccessView>
                         children: [
                           Text(context.tr('¡Pago acreditado!'),
                               style: const TextStyle(
-                                  fontSize: 26, fontWeight: FontWeight.w800)),
+                                  fontSize: 28,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: -0.8)),
                           const SizedBox(height: 10),
-                          Text('${widget.satsStr} sats',
+                          Text('+${widget.satsStr} sats',
                               style: const TextStyle(
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.primary)),
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.success)),
                           Text('≈ ${widget.arsStr} ARS',
                               style: const TextStyle(
                                   color: AppColors.muted, fontSize: 14)),
@@ -408,15 +406,13 @@ class _PaymentSuccessViewState extends State<PaymentSuccessView>
                             Container(
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 14, vertical: 8),
-                              decoration: BoxDecoration(
-                                color: AppColors.surface,
-                                borderRadius: BorderRadius.circular(999),
-                              ),
+                              decoration:
+                                  LwCardDecoration(radius: LwRadius.panel),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Icon(Icons.local_offer,
-                                      size: 16, color: AppColors.primary),
+                                  const Icon(LucideIcons.tag,
+                                      size: 16, color: AppColors.primaryLight),
                                   const SizedBox(width: 8),
                                   Text(widget.couponName!,
                                       style: const TextStyle(
@@ -426,8 +422,8 @@ class _PaymentSuccessViewState extends State<PaymentSuccessView>
                                     const SizedBox(width: 8),
                                     Text('-${widget.discountStr!} sats',
                                         style: const TextStyle(
-                                            color: AppColors.primary,
-                                            fontWeight: FontWeight.w700,
+                                            color: AppColors.primaryLight,
+                                            fontWeight: FontWeight.w600,
                                             fontSize: 14)),
                                   ],
                                 ],
@@ -570,9 +566,9 @@ class _SpinCue extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(18),
-        boxShadow: [
+      decoration: ShapeDecoration(
+        shape: const StadiumBorder(),
+        shadows: [
           BoxShadow(
             color: _gold.withValues(alpha: 0.25 + glow * 0.5),
             blurRadius: 14 + glow * 22,
@@ -583,17 +579,11 @@ class _SpinCue extends StatelessWidget {
       child: FilledButton.icon(
         key: const Key('spin-wheel-button'),
         onPressed: onPressed,
-        style: FilledButton.styleFrom(
-          backgroundColor: _gold,
-          foregroundColor: const Color(0xFF1C1C1C),
-          minimumSize: const Size.fromHeight(64),
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          textStyle:
-              const TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
-          shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(18)),
+        style: lwFilledStyle(_gold, foreground: LwColors.night).copyWith(
+          textStyle: const WidgetStatePropertyAll(
+              TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
         ),
-        icon: const Icon(Icons.casino_outlined, size: 28),
+        icon: const Icon(LucideIcons.dices, size: 28),
         label: Text(label),
       ),
     );
@@ -628,7 +618,8 @@ class _CenterPullPainter extends CustomPainter {
       final pos = center + dir * radius;
       final fade = sin(lane * pi);
       paint
-        ..color = _colors[i % _colors.length].withValues(alpha: 0.2 + 0.75 * fade)
+        ..color =
+            _colors[i % _colors.length].withValues(alpha: 0.2 + 0.75 * fade)
         ..strokeWidth = 1.4;
       canvas.drawLine(pos + dir * 14, pos, paint);
       canvas.drawCircle(pos, 1.8 + (i % 4) * 0.85, paint);
@@ -654,7 +645,7 @@ class _PrizeGrantCard extends StatelessWidget {
 
   static const _gold = Color(0xFFFFD166);
   static const _goldDeep = Color(0xFFE3A008);
-  static const _ink = Color(0xFF1C1C1C);
+  static const _ink = LwColors.night;
 
   @override
   Widget build(BuildContext context) {
@@ -664,24 +655,10 @@ class _PrizeGrantCard extends StatelessWidget {
       constraints: const BoxConstraints(maxWidth: 360),
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color(0xFF3A3118),
-            Color(0xFF2A2414),
-            AppColors.surface,
-          ],
-        ),
-        borderRadius: BorderRadius.circular(20),
+        // Flat and rimmed, like every card: the gold rim says "prize".
+        color: const Color(0xFF211C0F),
+        borderRadius: BorderRadius.circular(LwRadius.card),
         border: Border.all(color: _gold.withValues(alpha: 0.85), width: 1.6),
-        boxShadow: [
-          BoxShadow(
-            color: _gold.withValues(alpha: 0.28),
-            blurRadius: 28,
-            spreadRadius: 1,
-          ),
-        ],
       ),
       child: Column(
         children: [
@@ -693,16 +670,13 @@ class _PrizeGrantCard extends StatelessWidget {
               color: _gold.withValues(alpha: 0.18),
               border: Border.all(color: _gold, width: 1.4),
             ),
-            child: const Icon(Icons.card_giftcard_rounded,
-                color: _gold, size: 28),
+            child: const Icon(LucideIcons.gift, color: _gold, size: 28),
           ),
           const SizedBox(height: 10),
           Text(context.tr('¡Ganaste un premio!'),
               textAlign: TextAlign.center,
               style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                  color: _gold)),
+                  fontSize: 18, fontWeight: FontWeight.w800, color: _gold)),
           const SizedBox(height: 8),
           Text(text,
               textAlign: TextAlign.center,
@@ -717,19 +691,8 @@ class _PrizeGrantCard extends StatelessWidget {
             child: FilledButton.icon(
               key: const Key('prize-print-button'),
               onPressed: onPrint,
-              style: FilledButton.styleFrom(
-                backgroundColor: _gold,
-                foregroundColor: _ink,
-                disabledBackgroundColor: printed
-                    ? _goldDeep.withValues(alpha: 0.7)
-                    : _gold.withValues(alpha: 0.55),
-                disabledForegroundColor: _ink.withValues(alpha: 0.85),
-                minimumSize: const Size.fromHeight(64),
-                textStyle: const TextStyle(
-                    fontFamily: 'Roboto',
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800),
-              ),
+              style:
+                  lwFilledStyle(printed ? _goldDeep : _gold, foreground: _ink),
               icon: printing
                   ? const SizedBox(
                       width: 20,
@@ -738,7 +701,7 @@ class _PrizeGrantCard extends StatelessWidget {
                           strokeWidth: 2.4, color: _ink),
                     )
                   : Icon(
-                      printed ? Icons.check_rounded : Icons.print_rounded,
+                      printed ? LucideIcons.check : LucideIcons.printer,
                       size: 22,
                       color: _ink.withValues(alpha: printed ? 0.85 : 1),
                     ),
@@ -780,7 +743,7 @@ Path _starPath(Size size) {
   return path;
 }
 
-/// Concentric expanding rings + a soft radial glow, driven by a 0..1 phase.
+/// Concentric expanding rings, driven by a 0..1 phase.
 class _RipplePainter extends CustomPainter {
   final double t;
   _RipplePainter(this.t);
@@ -788,16 +751,6 @@ class _RipplePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final center = size.center(Offset.zero);
-
-    // Soft glow.
-    final glow = Paint()
-      ..shader = RadialGradient(
-        colors: [
-          AppColors.primary.withValues(alpha: 0.28),
-          AppColors.primary.withValues(alpha: 0.0),
-        ],
-      ).createShader(Rect.fromCircle(center: center, radius: size.width / 2));
-    canvas.drawCircle(center, size.width / 2, glow);
 
     // Three staggered rings expanding outward and fading.
     for (var i = 0; i < 3; i++) {
@@ -807,7 +760,7 @@ class _RipplePainter extends CustomPainter {
       final ring = Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 3
-        ..color = AppColors.primary.withValues(alpha: opacity);
+        ..color = AppColors.success.withValues(alpha: opacity);
       canvas.drawCircle(center, radius, ring);
     }
   }
@@ -825,7 +778,7 @@ class _CheckPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     if (progress <= 0) return;
     final paint = Paint()
-      ..color = Colors.black
+      ..color = LwColors.night
       ..style = PaintingStyle.stroke
       ..strokeWidth = size.width * 0.1
       ..strokeCap = StrokeCap.round

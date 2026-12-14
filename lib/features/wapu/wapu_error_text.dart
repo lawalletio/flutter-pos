@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/i18n.dart';
 import '../../core/theme.dart';
 import 'wapu_api.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// A failed Wapu call, for the operator: the translated copy that
 /// [wapuErrorKey] picks for [error], and under it the backend's own message as
@@ -75,7 +76,8 @@ class _WapuReconnectingState extends State<WapuReconnecting> {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(Icons.wifi_off, size: 18, color: AppColors.muted),
+                const Icon(LucideIcons.wifiOff,
+                    size: 18, color: AppColors.muted),
                 const SizedBox(width: 8),
                 Flexible(
                   child: Text(

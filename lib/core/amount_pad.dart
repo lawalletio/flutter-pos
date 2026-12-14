@@ -5,6 +5,7 @@ import '../domain/config/selected_currency.dart';
 import 'numpad.dart';
 import 'theme.dart';
 import 'ui.dart';
+import 'widgets.dart';
 
 /// Amount entry of the cash register: currency switcher, the amount with its
 /// sats or fiat twin, and the numpad. [action] is the button underneath,
@@ -119,7 +120,10 @@ class _AmountPadState extends State<AmountPad> {
                       ? '$display sats'
                       : '${_currency.code} $display',
                   style: const TextStyle(
-                      fontSize: 44, fontWeight: FontWeight.w700),
+                      fontSize: 48,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: -1.4,
+                      height: 1.05),
                 ),
               ),
               const SizedBox(height: 6),
@@ -149,18 +153,11 @@ class CurrencySelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SegmentedButton<Currency>(
-      style: SegmentedButton.styleFrom(
-        backgroundColor: AppColors.surface,
-        selectedBackgroundColor: AppColors.primary,
-        selectedForegroundColor: Colors.black,
-      ),
-      segments: currenciesList
-          .map((c) => ButtonSegment(value: c, label: Text(c.code)))
-          .toList(),
-      selected: {value},
-      onSelectionChanged: (s) => onChanged(s.first),
-      showSelectedIcon: false,
+    return LwSegmented<Currency>(
+      values: currenciesList,
+      label: (c) => c.code,
+      value: value,
+      onChanged: onChanged,
     );
   }
 }

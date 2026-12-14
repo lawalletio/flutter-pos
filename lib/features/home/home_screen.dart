@@ -8,6 +8,7 @@ import '../../core/widgets.dart';
 import '../../data/lnurl/lnurl_service.dart';
 import '../../domain/config/address_history.dart';
 import '../../domain/config/session.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Loaded once and reused across rebuilds.
 final Future<PackageInfo> _packageInfo = PackageInfo.fromPlatform();
@@ -178,7 +179,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   : 'v0.1.3';
               return Text(label,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: AppColors.muted, fontSize: 12));
+                  style: const TextStyle(
+                      fontFamily: LwFonts.mono,
+                      color: LwColors.text3,
+                      fontSize: 11));
             },
           ),
         ),
@@ -188,29 +192,23 @@ class _HomeScreenState extends State<HomeScreen> {
           mainAxisAlignment: MainAxisAlignment.start,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const SizedBox(height: 48),
-            Center(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(20),
-                child: Image.asset('assets/images/app_icon.png',
-                    width: 96, height: 96),
-              ),
+            const SizedBox(height: LwSpace.s7),
+            // The logo is centred only when it is the one thing on the canvas.
+            const LwRise(child: Center(child: LwLogo(height: 34))),
+            const SizedBox(height: LwSpace.s3),
+            LwRise(
+              index: 1,
+              child: Center(child: LwLabel(context.tr('Punto de venta'))),
             ),
-            const SizedBox(height: 12),
-            Text('LaWallet POS',
-                textAlign: TextAlign.center,
-                style: Theme.of(context)
-                    .textTheme
-                    .headlineMedium
-                    ?.copyWith(fontWeight: FontWeight.w700)),
-            const SizedBox(height: 6),
+            const SizedBox(height: LwSpace.s7),
             Text(context.tr('Ingresá la dirección Lightning del comercio'),
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.muted)),
-            const SizedBox(height: 28),
+                style: const TextStyle(color: AppColors.muted, fontSize: 15)),
+            const SizedBox(height: LwSpace.s4),
             LayoutBuilder(
               builder: (context, constraints) {
-                final w = constraints.maxWidth; // match the dropdown to the input
+                final w =
+                    constraints.maxWidth; // match the dropdown to the input
                 return RawAutocomplete<String>(
                   textEditingController: _ctrl,
                   focusNode: _focus,
@@ -226,28 +224,24 @@ class _HomeScreenState extends State<HomeScreen> {
                       autocorrect: false,
                       enableSuggestions: false,
                       style: const TextStyle(
-                          fontSize: 20, fontWeight: FontWeight.w600),
+                          fontSize: 18, fontWeight: FontWeight.w500),
                       onSubmitted: (_) => onFieldSubmitted(),
                       decoration: InputDecoration(
-                        filled: true,
-                        fillColor: AppColors.surface,
-                        hint: const Text('user@lawallet.io'),
-                        border: const OutlineInputBorder(
-                            borderSide: BorderSide.none,
-                            borderRadius:
-                                BorderRadius.all(Radius.circular(12))),
+                        hint: const Text('ana@lawallet.io'),
                         // Clear button (left) — wipes the whole address.
                         prefixIcon: controller.text.isEmpty
                             ? null
                             : IconButton(
-                                icon: const Icon(Icons.close,
+                                icon: const Icon(LucideIcons.x,
                                     size: 20, color: AppColors.muted),
                                 onPressed: controller.clear,
                               ),
                         suffixIcon: IconButton(
-                          icon: Icon(_focus.hasFocus
-                              ? Icons.arrow_drop_up
-                              : Icons.arrow_drop_down),
+                          icon: Icon(
+                              _focus.hasFocus
+                                  ? LucideIcons.chevronUp
+                                  : LucideIcons.chevronDown,
+                              color: LwColors.text2),
                           onPressed: () => _focus.hasFocus
                               ? _focus.unfocus()
                               : _focus.requestFocus(),
@@ -262,8 +256,12 @@ class _HomeScreenState extends State<HomeScreen> {
                         padding: const EdgeInsets.only(top: 6),
                         child: Material(
                           color: AppColors.surface,
-                          elevation: 10,
-                          borderRadius: BorderRadius.circular(12),
+                          elevation: 6,
+                          shape: RoundedRectangleBorder(
+                              borderRadius:
+                                  BorderRadius.circular(LwRadius.control),
+                              side:
+                                  const BorderSide(color: LwColors.rimStrong)),
                           clipBehavior: Clip.antiAlias,
                           child: ConstrainedBox(
                             constraints: BoxConstraints(
@@ -301,15 +299,15 @@ class _HomeScreenState extends State<HomeScreen> {
                                             // be removed from history with an X.
                                             if (history.contains(opt))
                                               IconButton(
-                                                icon: const Icon(Icons.close,
+                                                icon: const Icon(LucideIcons.x,
                                                     size: 18),
                                                 color: AppColors.muted,
                                                 visualDensity:
                                                     VisualDensity.compact,
                                                 tooltip: context.tr(
-                                                    'Eliminar del historial').toUpperCase(),
-                                                onPressed: () => addressHistory
-                                                    .remove(opt),
+                                                    'Eliminar del historial'),
+                                                onPressed: () =>
+                                                    addressHistory.remove(opt),
                                               ),
                                           ],
                                         ),
@@ -338,10 +336,22 @@ class _HomeScreenState extends State<HomeScreen> {
                   : Text(context.tr('Configurar')),
             ),
             if (_error != null) ...[
-              const SizedBox(height: 12),
-              Text(_error!,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: AppColors.error)),
+              const SizedBox(height: LwSpace.s3),
+              // Red blocks, and never alone: the icon says it too.
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(LucideIcons.circleAlert,
+                      size: 18, color: AppColors.error),
+                  const SizedBox(width: LwSpace.s2),
+                  Flexible(
+                    child: Text(_error!,
+                        softWrap: true,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(color: AppColors.error)),
+                  ),
+                ],
+              ),
             ],
           ],
         ),

@@ -25,6 +25,7 @@ import '../payment/nfc_charging_view.dart';
 import 'cards_api.dart';
 import 'cards_screen.dart' show formatSats;
 import 'cards_widgets.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// `lightning:` plus the LUD-06 LNURL of [address]'s pay endpoint, or null
 /// when it isn't a `user@domain`.
@@ -36,10 +37,6 @@ String? lnurlpUri(String address) {
   final lnurl = encodeLnurl('https://$domain/.well-known/lnurlp/$user');
   return lnurl == null ? null : 'lightning:$lnurl';
 }
-
-/// The invoice, card-charge and numpad views come from the till, so they keep
-/// the till's theme inside the Cards look.
-final _posTheme = buildAppTheme();
 
 /// Loads sats into a card owner's wallet. Two tabs: the owner's LNURL as a QR
 /// (any amount, from any wallet), and a numpad that mints an invoice for an
@@ -163,7 +160,7 @@ class _TopUpViewState extends State<TopUpView>
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text(message, softWrap: true),
-        backgroundColor: error ? cardsError : null));
+        backgroundColor: error ? LwColors.danger : null));
   }
 
   /// Any rise in the owner's balance is a top-up: the LNURL tab has no
@@ -337,7 +334,8 @@ class _TopUpViewState extends State<TopUpView>
           children: [
             const Spacer(),
             _uri == null
-                ? const Icon(Icons.error_outline, color: cardsError, size: 64)
+                ? const Icon(LucideIcons.circleAlert,
+                    color: LwColors.danger, size: 64)
                 : _PopIn(
                     child: _LnurlQr(data: _uri, avatar: _avatar),
                   ),
@@ -348,7 +346,7 @@ class _TopUpViewState extends State<TopUpView>
                   duration: const Duration(milliseconds: 380),
                   curve: Curves.easeOutCubic),
               key: const Key('topup-set-amount'),
-              icon: Icons.dialpad,
+              icon: LucideIcons.grid3x3,
             ),
             const SizedBox(height: 20),
           ],
@@ -360,9 +358,8 @@ class _TopUpViewState extends State<TopUpView>
         transitionBuilder: _scaleFade,
         child: _stage == _Stage.amount
             ? _numpad()
-            : Theme(
+            : KeyedSubtree(
                 key: ValueKey('invoice-$_gen'),
-                data: _posTheme,
                 child: _invoiceStep(),
               ),
       );
@@ -371,18 +368,15 @@ class _TopUpViewState extends State<TopUpView>
   Widget _numpad() => Padding(
         key: const ValueKey('numpad'),
         padding: const EdgeInsets.symmetric(horizontal: 20),
-        child: Theme(
-          data: _posTheme,
-          child: AmountPad(
-            action: (context, sats) => Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: BrandButton(
-                '${_satsStr(sats)} sats',
-                () => _requestInvoice(sats),
-                key: const Key('topup-charge'),
-                icon: Icons.bolt,
-                enabled: sats > 0,
-              ),
+        child: AmountPad(
+          action: (context, sats) => Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: BrandButton(
+              '${_satsStr(sats)} sats',
+              () => _requestInvoice(sats),
+              key: const Key('topup-charge'),
+              icon: LucideIcons.zap,
+              enabled: sats > 0,
             ),
           ),
         ),
@@ -396,13 +390,14 @@ class _TopUpViewState extends State<TopUpView>
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.error_outline, color: cardsError, size: 64),
+            const Icon(LucideIcons.circleAlert,
+                color: LwColors.danger, size: 64),
             const SizedBox(height: 16),
             Text(context.tr(error),
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: cardsError, fontSize: 18)),
+                style: const TextStyle(color: LwColors.danger, fontSize: 18)),
             const SizedBox(height: 28),
-            BrandButton('Back', _backToAmount, icon: Icons.arrow_back),
+            BrandButton('Back', _backToAmount, icon: LucideIcons.arrowLeft),
           ],
         ),
       );
@@ -461,7 +456,7 @@ class _Header extends StatelessWidget {
         children: [
           IconButton(
             key: const Key('topup-back'),
-            icon: const Icon(Icons.arrow_back, color: textSecondary),
+            icon: const Icon(LucideIcons.arrowLeft, color: LwColors.text2),
             onPressed: onBack,
           ),
           const SizedBox(width: 4),
@@ -475,7 +470,7 @@ class _Header extends StatelessWidget {
                 errorBuilder: (_, __, ___) => Container(
                     width: 54,
                     height: 34,
-                    decoration: const BoxDecoration(gradient: tealGradient))),
+                    decoration: const BoxDecoration(gradient: brandGradient))),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -485,7 +480,7 @@ class _Header extends StatelessWidget {
                 Text(address,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: t.titleSmall?.copyWith(color: textPrimary)),
+                    style: t.titleSmall?.copyWith(color: LwColors.text)),
                 const SizedBox(height: 2),
                 Row(children: [
                   const _LiveDot(),
@@ -494,10 +489,11 @@ class _Header extends StatelessWidget {
                     _CountUp(
                         from: balance,
                         to: balance,
-                        style: t.titleSmall?.copyWith(color: tealBright))
+                        style: t.titleSmall
+                            ?.copyWith(color: AppColors.primaryLight))
                   else
                     Text('—',
-                        style: t.titleSmall?.copyWith(color: textSecondary)),
+                        style: t.titleSmall?.copyWith(color: LwColors.text2)),
                 ]),
               ],
             ),
@@ -513,7 +509,7 @@ class _Tabs extends StatelessWidget {
   const _Tabs({required this.controller});
   final PageController controller;
 
-  static const _icons = [Icons.qr_code_2, Icons.dialpad];
+  static const _icons = [LucideIcons.qrCode, LucideIcons.grid3x3];
 
   @override
   Widget build(BuildContext context) {
@@ -521,9 +517,9 @@ class _Tabs extends StatelessWidget {
       height: 52,
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: surface1,
+        color: LwColors.glass,
         borderRadius: BorderRadius.circular(26),
-        border: Border.all(color: surface2),
+        border: Border.all(color: LwColors.rimStrong),
       ),
       child: AnimatedBuilder(
         animation: controller,
@@ -540,14 +536,8 @@ class _Tabs extends StatelessWidget {
                 heightFactor: 1,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    gradient: tealGradient,
+                    color: AppColors.primary,
                     borderRadius: BorderRadius.circular(22),
-                    boxShadow: [
-                      BoxShadow(
-                          color: teal.withValues(alpha: 0.45),
-                          blurRadius: 14,
-                          offset: const Offset(0, 4)),
-                    ],
                   ),
                 ),
               ),
@@ -564,8 +554,8 @@ class _Tabs extends StatelessWidget {
                     child: Center(
                       child: Icon(_icons[i],
                           size: 26,
-                          color: Color.lerp(
-                              textSecondary, nearBlack, 1 - (page - i).abs())),
+                          color: Color.lerp(LwColors.text2, LwColors.white,
+                              1 - (page - i).abs())),
                     ),
                   ),
                 ),
@@ -600,13 +590,7 @@ class _LnurlQr extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(28),
-          boxShadow: [
-            BoxShadow(
-                color: teal.withValues(alpha: 0.35),
-                blurRadius: 36,
-                offset: const Offset(0, 12)),
-          ],
+          borderRadius: BorderRadius.circular(LwRadius.card),
         ),
         child: Stack(alignment: Alignment.center, children: [
           BakedQr(
@@ -617,9 +601,10 @@ class _LnurlQr extends StatelessWidget {
               qr: qr,
               gapless: true,
               eyeStyle: const QrEyeStyle(
-                  eyeShape: QrEyeShape.square, color: nearBlack),
+                  eyeShape: QrEyeShape.square, color: LwColors.night),
               dataModuleStyle: const QrDataModuleStyle(
-                  dataModuleShape: QrDataModuleShape.circle, color: nearBlack),
+                  dataModuleShape: QrDataModuleShape.circle,
+                  color: LwColors.night),
             ),
           ),
           _Avatar(future: avatar, size: inner * 0.24),
@@ -637,8 +622,8 @@ class _Avatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fallback = DecoratedBox(
-      decoration: const BoxDecoration(gradient: tealGradient),
-      child: Icon(Icons.bolt, color: nearBlack, size: size * 0.6),
+      decoration: const BoxDecoration(gradient: brandGradient),
+      child: Icon(LucideIcons.zap, color: LwColors.night, size: size * 0.6),
     );
     return Container(
       width: size,
@@ -716,8 +701,8 @@ class _LiveDotState extends State<_LiveDot>
           child: Container(
             width: 8,
             height: 8,
-            decoration:
-                const BoxDecoration(color: tealBright, shape: BoxShape.circle),
+            decoration: const BoxDecoration(
+                color: AppColors.primaryLight, shape: BoxShape.circle),
           ),
         ),
       );
@@ -813,22 +798,21 @@ class _TopUpDoneState extends State<_TopUpDone> with TickerProviderStateMixin {
             from: 0,
             to: r.amount,
             prefix: '+',
-            style: t.displaySmall
-                ?.copyWith(color: tealBright, fontWeight: FontWeight.w800),
+            style: t.displaySmall?.copyWith(
+                color: AppColors.primaryLight, fontWeight: FontWeight.w800),
           ),
           if (after != null) ...[
             const SizedBox(height: 6),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(Icons.account_balance_wallet_outlined,
-                    color: textSecondary, size: 20),
+                const Icon(LucideIcons.wallet, color: LwColors.text2, size: 20),
                 const SizedBox(width: 8),
                 _CountUp(
                   from: r.before ?? after,
                   to: after,
                   duration: const Duration(milliseconds: 1300),
-                  style: t.titleMedium?.copyWith(color: textPrimary),
+                  style: t.titleMedium?.copyWith(color: LwColors.text),
                 ),
               ],
             ),
@@ -851,7 +835,7 @@ class _TopUpDoneState extends State<_TopUpDone> with TickerProviderStateMixin {
           ),
           const Spacer(),
           BrandButton('OK', widget.onDone,
-              key: const Key('topup-done'), icon: Icons.check),
+              key: const Key('topup-done'), icon: LucideIcons.check),
         ],
       ),
     );
@@ -882,11 +866,11 @@ class _BurstPainter extends CustomPainter {
           Paint()
             ..style = PaintingStyle.stroke
             ..strokeWidth = 3
-            ..color = tealBright.withValues(alpha: 1 - out));
+            ..color = AppColors.primaryLight.withValues(alpha: 1 - out));
       final spark = Paint()
         ..strokeWidth = 3
         ..strokeCap = StrokeCap.round
-        ..color = tealBright.withValues(alpha: 1 - out);
+        ..color = AppColors.primaryLight.withValues(alpha: 1 - out);
       for (var i = 0; i < 10; i++) {
         final a = i * math.pi / 5 + math.pi / 10;
         final d = Offset(math.cos(a), math.sin(a));
@@ -901,8 +885,8 @@ class _BurstPainter extends CustomPainter {
         c,
         r * pop,
         Paint()
-          ..shader =
-              tealGradient.createShader(Rect.fromCircle(center: c, radius: r)));
+          ..shader = brandGradient
+              .createShader(Rect.fromCircle(center: c, radius: r)));
 
     final draw = Curves.easeInOut.transform(_span(t, 0.35, 0.75));
     if (draw <= 0) return;
@@ -918,7 +902,7 @@ class _BurstPainter extends CustomPainter {
           ..strokeWidth = r * 0.16
           ..strokeCap = StrokeCap.round
           ..strokeJoin = StrokeJoin.round
-          ..color = nearBlack);
+          ..color = LwColors.night);
   }
 
   @override

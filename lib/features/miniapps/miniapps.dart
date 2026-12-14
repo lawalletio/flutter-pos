@@ -9,6 +9,7 @@ import '../../core/widgets.dart';
 import '../../data/lnurl/lnurl_service.dart';
 import '../../domain/config/session.dart';
 import '../../platform/printer_channel.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// What a miniapp needs before it can be opened.
 enum MiniappRequirement {
@@ -41,7 +42,7 @@ const miniapps = [
     name: 'ZAPE',
     sublabel: 'Modo kiosco',
     route: '/zape',
-    icon: Icons.celebration_outlined,
+    icon: LucideIcons.partyPopper,
     requires: {
       MiniappRequirement.lud16,
       MiniappRequirement.lud21,
@@ -53,14 +54,14 @@ const miniapps = [
     name: 'Rueda de la fortuna',
     sublabel: 'Juego de premios',
     route: '/rueda',
-    icon: Icons.casino_outlined,
+    icon: LucideIcons.dices,
   ),
   // LaWallet Card Manager: activate and recover NFC cards. Its own login.
   MiniappManifest(
     name: 'Cards',
     sublabel: 'Activar y recuperar tarjetas',
     route: '/cards',
-    icon: Icons.credit_card,
+    icon: LucideIcons.creditCard,
   ),
   // Sells sats to walk-in customers with the merchant's WapuPay key. Its own
   // setup, so nothing to check before opening it.
@@ -68,7 +69,7 @@ const miniapps = [
     name: 'Wapu',
     sublabel: 'Bitcoin sin KYC',
     route: '/wapu',
-    icon: Icons.currency_bitcoin,
+    icon: LucideIcons.bitcoin,
   ),
 ];
 

@@ -3,7 +3,7 @@ import 'package:lottie/lottie.dart';
 import '../../core/i18n.dart';
 import '../../core/theme.dart';
 import '../../core/ui.dart';
-import '../../core/widgets.dart' show recordImage;
+import '../../core/widgets.dart' show LwBackdrop, recordImage;
 
 /// Cinematic NFC charge. The timeline is staged so the cashier always sees
 /// the process moving; a real settlement disposes this widget and cuts it off.
@@ -101,8 +101,8 @@ class _NfcChargingViewState extends State<NfcChargingView>
   @override
   Widget build(BuildContext context) {
     final beat = _beats[_step];
-    return ColoredBox(
-      color: AppColors.background,
+    return LwBackdrop(
+      tone: context.tone,
       child: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(32, 20, 32, 28),
@@ -124,7 +124,7 @@ class _NfcChargingViewState extends State<NfcChargingView>
                   style: const TextStyle(
                     color: AppColors.onDark,
                     fontSize: 28,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     letterSpacing: -0.3,
                     height: 1.15,
                   ),
@@ -254,9 +254,8 @@ class _Bar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final animation = shimmer == null
-        ? progress
-        : Listenable.merge([progress, shimmer!]);
+    final animation =
+        shimmer == null ? progress : Listenable.merge([progress, shimmer!]);
     return AnimatedBuilder(
       animation: animation,
       builder: (context, _) => SizedBox(

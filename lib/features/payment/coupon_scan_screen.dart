@@ -6,6 +6,7 @@ import '../../core/theme.dart';
 import '../../core/ui.dart';
 import '../../core/widgets.dart';
 import '../../domain/coupon/coupon.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Scan a coupon QR. Pops the nonce, or null if the cashier backed out.
 class CouponScanScreen extends StatefulWidget {
@@ -89,7 +90,9 @@ class _CouponScanScreenState extends State<CouponScanScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: PosAppBar(
-            title: context.tr('Escanear cupón'), showSettings: false, showSync: false),
+            title: context.tr('Escanear cupón'),
+            showSettings: false,
+            showSync: false),
         body: Stack(
           fit: StackFit.expand,
           children: [
@@ -126,7 +129,7 @@ class _CouponScanScreenState extends State<CouponScanScreen> {
                   const SizedBox(height: 12),
                   FilledButton.tonalIcon(
                     onPressed: _enterManually,
-                    icon: const Icon(Icons.keyboard, size: 20),
+                    icon: const Icon(LucideIcons.keyboard, size: 20),
                     label: Text(context.tr('Ingresar el código')),
                   ),
                 ],
@@ -136,7 +139,6 @@ class _CouponScanScreenState extends State<CouponScanScreen> {
         ),
       );
 }
-
 
 /// Type or paste a coupon code. Pops the nonce, or null.
 class _ManualCouponDialog extends StatefulWidget {
@@ -169,7 +171,6 @@ class _ManualCouponDialogState extends State<_ManualCouponDialog> {
   Widget build(BuildContext context) {
     final text = widget.controller.text.trim();
     return AlertDialog(
-      backgroundColor: AppColors.surface,
       title: Text(context.tr('Código del cupón')),
       content: Column(
         mainAxisSize: MainAxisSize.min,
@@ -187,7 +188,7 @@ class _ManualCouponDialogState extends State<_ManualCouponDialog> {
               hint: Text(context.tr('Pegá o escribí el código')),
               suffixIcon: IconButton(
                 tooltip: context.tr('Pegar').toUpperCase(),
-                icon: const Icon(Icons.content_paste),
+                icon: const Icon(LucideIcons.clipboardPaste),
                 onPressed: _paste,
               ),
             ),

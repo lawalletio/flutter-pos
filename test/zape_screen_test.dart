@@ -7,6 +7,7 @@ import 'package:lawallet_pos/domain/config/miniapp_pin.dart';
 import 'package:lawallet_pos/features/miniapps/zape_screen.dart';
 import 'package:lawallet_pos/features/settings/pin_settings_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 Future<void> enterPin(WidgetTester tester, String pin) async {
   await tester.enterText(find.byKey(const Key('miniapp-pin')), pin);
@@ -32,12 +33,13 @@ void main() {
       ],
     );
     await tester.pumpWidget(MaterialApp.router(routerConfig: router));
-    expect(find.byIcon(Icons.arrow_back), findsOneWidget, reason: 'unlocked');
+    expect(find.byIcon(LucideIcons.arrowLeft), findsOneWidget,
+        reason: 'unlocked');
     await tester.tap(find.byKey(const Key('flow-lock')));
     await tester.pump();
     expect(lockedFlow.value, '/zape');
-    expect(find.byIcon(Icons.arrow_back), findsNothing);
-    expect(find.byIcon(Icons.settings_outlined), findsNothing);
+    expect(find.byIcon(LucideIcons.arrowLeft), findsNothing);
+    expect(find.byIcon(LucideIcons.settings), findsNothing);
     router.go('/');
     await tester.pumpAndSettle();
     expect(find.text('home'), findsNothing, reason: 'the router holds it');
@@ -75,7 +77,7 @@ void main() {
   testWidgets('a PIN set in settings guards the unlock and persists',
       (tester) async {
     await tester.pumpWidget(const MaterialApp(home: PinSettingsScreen()));
-    expect(find.text('SETEAR PIN'), findsOneWidget);
+    expect(find.text('Setear PIN'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('pin-set')));
     await tester.pumpAndSettle();
@@ -83,13 +85,12 @@ void main() {
     await enterPin(tester, '9876');
     await enterPin(tester, '9875'); // mismatch, stays open
     await enterPin(tester, '9876');
-    expect(find.text('CAMBIAR PIN'), findsOneWidget);
+    expect(find.text('Cambiar PIN'), findsOneWidget);
     expect((await SharedPreferences.getInstance()).getString('miniappPin'),
         '9876');
 
     await lockAndUnlockZape(tester);
-    expect(
-        tester.getTopLeft(find.byKey(const Key('pin-cancel'))).dy,
+    expect(tester.getTopLeft(find.byKey(const Key('pin-cancel'))).dy,
         greaterThan(tester.getTopLeft(find.text('Desbloquear')).dy),
         reason: 'Cancelar sits below the action');
     await enterPin(tester, '0000');

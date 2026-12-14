@@ -1,16 +1,16 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-
 import '../../core/i18n.dart';
 import '../../core/theme.dart';
 import '../../core/ui.dart';
 import '../../data/lnurl/lnurl_service.dart';
 import '../../data/nostr/relay_pool.dart';
 import '../../domain/order/orders_store.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Amber used for the "still pending" result state.
-const Color _kPendingAmber = Color(0xFFE0A82E);
+const Color _kPendingAmber = AppColors.warning;
 
 /// Opens a polished animated modal that re-verifies whether a pending [order]
 /// was actually paid — first via LUD-21 (`verify`), then via a short NIP-57 zap
@@ -115,8 +115,8 @@ class _RecheckDialogState extends State<_RecheckDialog>
       }
       _set(progress: (_progress + 0.025).clamp(0.0, 0.95));
     });
-    final result =
-        await c.future.timeout(const Duration(seconds: 8), onTimeout: () => false);
+    final result = await c.future
+        .timeout(const Duration(seconds: 8), onTimeout: () => false);
     ticker.cancel();
     w.dispose();
     if (identical(_watcher, w)) _watcher = null;
@@ -148,7 +148,6 @@ class _RecheckDialogState extends State<_RecheckDialog>
   Widget build(BuildContext context) {
     final finished = _phase != _Phase.running;
     return Dialog(
-      backgroundColor: AppColors.surface,
       surfaceTintColor: Colors.transparent,
       insetPadding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
@@ -166,7 +165,7 @@ class _RecheckDialogState extends State<_RecheckDialog>
                 style: const TextStyle(
                   color: AppColors.onDark,
                   fontSize: 20,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               const SizedBox(height: 20),
@@ -208,18 +207,17 @@ class _RecheckDialogState extends State<_RecheckDialog>
                         key: const ValueKey('close'),
                         width: double.infinity,
                         child: FilledButton(
-                          style: FilledButton.styleFrom(
-                            backgroundColor: AppColors.primary,
-                            foregroundColor: AppColors.onDark,
-                            minimumSize: const Size.fromHeight(52),
-                          ),
+                          style: lwFilledStyle(context.tone.tone,
+                              height: LwSize.button),
                           onPressed: () => Navigator.of(context)
                               .pop(_phase == _Phase.success),
                           child: Text(context.tr('Cerrar')),
                         ),
                       )
                     : const SizedBox(
-                        key: ValueKey('spacer'), height: 52, width: double.infinity),
+                        key: ValueKey('spacer'),
+                        height: 52,
+                        width: double.infinity),
               ),
             ],
           ),
@@ -231,7 +229,7 @@ class _RecheckDialogState extends State<_RecheckDialog>
   Color _stepColor() {
     switch (_phase) {
       case _Phase.success:
-        return AppColors.primary;
+        return AppColors.success;
       case _Phase.pending:
         return _kPendingAmber;
       case _Phase.running:
@@ -254,8 +252,8 @@ class _Glyph extends StatelessWidget {
       width: 96,
       child: AnimatedSwitcher(
         duration: const Duration(milliseconds: 400),
-        transitionBuilder: (child, anim) =>
-            ScaleTransition(scale: anim, child: FadeTransition(opacity: anim, child: child)),
+        transitionBuilder: (child, anim) => ScaleTransition(
+            scale: anim, child: FadeTransition(opacity: anim, child: child)),
         child: _child(),
       ),
     );
@@ -267,14 +265,14 @@ class _Glyph extends StatelessWidget {
         return _RadarGlyph(key: const ValueKey('radar'), radar: radar);
       case _Phase.success:
         return const Icon(
-          Icons.check_circle,
+          LucideIcons.circleCheck,
           key: ValueKey('ok'),
           size: 84,
-          color: AppColors.primary,
+          color: AppColors.success,
         );
       case _Phase.pending:
         return const Icon(
-          Icons.warning_amber_rounded,
+          LucideIcons.triangleAlert,
           key: ValueKey('wait'),
           size: 84,
           color: _kPendingAmber,
@@ -298,7 +296,7 @@ class _RadarGlyph extends StatelessWidget {
         child: child,
       ),
       child: const Center(
-        child: Icon(Icons.bolt, size: 34, color: AppColors.primary),
+        child: Icon(LucideIcons.zap, size: 34, color: AppColors.primaryLight),
       ),
     );
   }
@@ -368,7 +366,7 @@ class _ProgressBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Color fill =
-        phase == _Phase.pending ? _kPendingAmber : AppColors.primary;
+        phase == _Phase.pending ? _kPendingAmber : AppColors.success;
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(begin: 0, end: value.clamp(0.0, 1.0)),
       duration: const Duration(milliseconds: 350),
@@ -378,7 +376,6 @@ class _ProgressBar extends StatelessWidget {
         child: LinearProgressIndicator(
           value: v,
           minHeight: 10,
-          backgroundColor: AppColors.background,
           valueColor: AlwaysStoppedAnimation<Color>(fill),
         ),
       ),

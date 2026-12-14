@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lawallet_pos/core/amount_pad.dart';
 import 'package:lawallet_pos/core/theme.dart';
 import 'package:lawallet_pos/data/pricing/pricing_service.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 void main() {
   testWidgets('switching currency keeps the amount; reset clears it',
@@ -46,7 +47,7 @@ void main() {
     expect(find.text('USD 0.20'), findsOneWidget);
     expect(sats, 2000);
 
-    await tester.tap(find.byIcon(Icons.backspace_outlined));
+    await tester.tap(find.byIcon(LucideIcons.delete));
     await tester.pump();
     expect(sats, 200, reason: 'USD 0.02');
 

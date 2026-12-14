@@ -4,6 +4,7 @@ import '../../core/theme.dart';
 import '../../core/ui.dart';
 import '../../core/widgets.dart';
 import '../../domain/config/miniapp_pin.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Sets or changes the PIN that unlocks the till. Opening it already asked
 /// for the current PIN (when there is one), so changing only asks for the new.
@@ -55,9 +56,9 @@ class PinSettingsScreen extends StatelessWidget {
               FilledButton.icon(
                 key: const Key('pin-set'),
                 onPressed: () => _setPin(context),
-                icon: const Icon(Icons.pin_outlined, size: 22),
+                icon: const Icon(LucideIcons.rectangleEllipsis, size: 22),
                 label: Text(
-                    context.tr(pin == null ? 'SETEAR PIN' : 'CAMBIAR PIN')),
+                    context.tr(pin == null ? 'Setear PIN' : 'Cambiar PIN')),
               ),
             ],
           ),

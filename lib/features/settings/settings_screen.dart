@@ -16,6 +16,7 @@ import '../../domain/order/order_reset.dart';
 import '../../platform/printer_channel.dart';
 import '../miniapps/miniapps.dart';
 import '../miniapps/rueda_screen.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Loaded once and reused across rebuilds.
 final Future<PackageInfo> _packageInfo = PackageInfo.fromPlatform();
@@ -26,13 +27,13 @@ const String kFallbackVersion = '0.1.0';
 
 /// One settings area. [path] is the route under `/settings`.
 enum SettingsSection {
-  account('cuenta', 'Cuenta', Icons.storefront_outlined),
-  general('general', 'General', Icons.tune_rounded),
-  sound('sonido', 'Sonido', Icons.volume_up_outlined),
-  relays('relays', 'Relays', Icons.podcasts_rounded),
-  printer('impresora', 'Impresora', Icons.print_outlined),
-  coupons('cupones', 'Cupones', Icons.local_activity_outlined),
-  miniapps('miniapps', 'Miniapps', Icons.apps_rounded);
+  account('cuenta', 'Cuenta', LucideIcons.store),
+  general('general', 'General', LucideIcons.slidersHorizontal),
+  sound('sonido', 'Sonido', LucideIcons.volume2),
+  relays('relays', 'Relays', LucideIcons.radioTower),
+  printer('impresora', 'Impresora', LucideIcons.printer),
+  coupons('cupones', 'Cupones', LucideIcons.ticket),
+  miniapps('miniapps', 'Miniapps', LucideIcons.layoutGrid);
 
   const SettingsSection(this.path, this.titleKey, this.icon);
 
@@ -48,7 +49,8 @@ class SettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: PosAppBar(title: context.tr('Configuración'), showSettings: false),
+      appBar:
+          PosAppBar(title: context.tr('Configuración'), showSettings: false),
       bottomNavigationBar: const _VersionFooter(),
       body: PosBody(
         child: GridView.count(
@@ -74,31 +76,22 @@ class _SettingsTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.surface,
-      borderRadius: BorderRadius.circular(22),
+    return LwSurface(
+      radius: LwRadius.panel,
       child: InkWell(
-        borderRadius: BorderRadius.circular(22),
         onTap: () => context.push('/settings/${section.path}'),
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Container(
-                width: 76,
-                height: 76,
-                decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Icon(section.icon, size: 40, color: AppColors.primary),
-              ),
+              LwIconTile(section.icon, size: 72),
               const SizedBox(height: 16),
               Text(
                 context.tr(section.titleKey),
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+                style:
+                    const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
               ),
             ],
           ),
@@ -149,11 +142,9 @@ class SettingsSectionScreen extends StatelessWidget {
                     child: Row(
                       children: [
                         Icon(
-                          signedIn
-                              ? Icons.storefront_outlined
-                              : Icons.person_off_outlined,
+                          signedIn ? LucideIcons.store : LucideIcons.userX,
                           size: 20,
-                          color: AppColors.primary,
+                          color: AppColors.primaryLight,
                         ),
                         const SizedBox(width: 10),
                         Expanded(
@@ -179,11 +170,11 @@ class SettingsSectionScreen extends StatelessWidget {
                       child: Row(
                         children: [
                           Icon(
-                            signedIn ? Icons.logout : Icons.login,
+                            signedIn ? LucideIcons.logOut : LucideIcons.logIn,
                             size: 20,
                             color: signedIn
                                 ? AppColors.error
-                                : AppColors.primary,
+                                : AppColors.primaryLight,
                           ),
                           const SizedBox(width: 10),
                           Text(
@@ -191,7 +182,7 @@ class SettingsSectionScreen extends StatelessWidget {
                             style: TextStyle(
                               color: signedIn
                                   ? AppColors.error
-                                  : AppColors.primary,
+                                  : AppColors.primaryLight,
                               fontSize: 15,
                               fontWeight: FontWeight.w600,
                             ),
@@ -220,7 +211,8 @@ class SettingsSectionScreen extends StatelessWidget {
                 title: Text(context.tr('Propina')),
                 subtitle: Text(
                     context.tr('Mostrar pantalla de propina antes de cobrar'),
-                    style: const TextStyle(color: AppColors.muted, fontSize: 12)),
+                    style:
+                        const TextStyle(color: AppColors.muted, fontSize: 12)),
                 value: s.tipEnabled,
                 onChanged: (enabled) =>
                     _onTipChanged(context, enabled, s.wheelOffer),
@@ -233,7 +225,8 @@ class SettingsSectionScreen extends StatelessWidget {
                 title: Text(context.tr('Totales en propina')),
                 subtitle: Text(
                     context.tr('Mostrar total en sats y ARS en cada opción'),
-                    style: const TextStyle(color: AppColors.muted, fontSize: 12)),
+                    style:
+                        const TextStyle(color: AppColors.muted, fontSize: 12)),
                 value: s.tipShowTotals,
                 onChanged: s.tipEnabled ? setTipShowTotals : null,
               ),
@@ -243,7 +236,8 @@ class SettingsSectionScreen extends StatelessWidget {
                 activeTrackColor: AppColors.primary,
                 title: Text(context.tr('Cuentas (tabs)')),
                 subtitle: Text(context.tr('Llevar cuenta por cliente'),
-                    style: const TextStyle(color: AppColors.muted, fontSize: 12)),
+                    style:
+                        const TextStyle(color: AppColors.muted, fontSize: 12)),
                 value: s.tabEnabled,
                 onChanged: setTabEnabled,
               ),
@@ -251,11 +245,14 @@ class SettingsSectionScreen extends StatelessWidget {
               ListTile(
                 key: const Key('pin-settings'),
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.lock_outline, color: AppColors.primary),
+                leading:
+                    const Icon(LucideIcons.lock, color: AppColors.primaryLight),
                 title: Text(context.tr('Configuración de PIN')),
                 subtitle: Text(context.tr('Para desbloquear la pantalla'),
-                    style: const TextStyle(color: AppColors.muted, fontSize: 12)),
-                trailing: const Icon(Icons.chevron_right, color: AppColors.muted),
+                    style:
+                        const TextStyle(color: AppColors.muted, fontSize: 12)),
+                trailing: const Icon(LucideIcons.chevronRight,
+                    color: AppColors.muted),
                 onTap: () => _openPinSettings(context),
               ),
             ],
@@ -314,8 +311,8 @@ class SettingsSectionScreen extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(0, 12, 0, 4),
                 child: Row(
                   children: [
-                    const Icon(Icons.music_note_outlined,
-                        size: 20, color: AppColors.primary),
+                    const Icon(LucideIcons.music,
+                        size: 20, color: AppColors.primaryLight),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Column(
@@ -345,11 +342,11 @@ class SettingsSectionScreen extends StatelessWidget {
                       children: [
                         Icon(
                           s.paidSoundId == option.id
-                              ? Icons.radio_button_checked
-                              : Icons.radio_button_off,
+                              ? LucideIcons.circleDot
+                              : LucideIcons.circle,
                           size: 20,
                           color: s.paidSoundId == option.id
-                              ? AppColors.primary
+                              ? AppColors.primaryLight
                               : AppColors.muted,
                         ),
                         const SizedBox(width: 10),
@@ -380,8 +377,8 @@ class SettingsSectionScreen extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.print_outlined,
-                        size: 20, color: AppColors.primary),
+                    const Icon(LucideIcons.printer,
+                        size: 20, color: AppColors.primaryLight),
                     const SizedBox(width: 8),
                     Flexible(
                       child: Text(context.tr('Impresora ZCS SmartPos'),
@@ -392,7 +389,7 @@ class SettingsSectionScreen extends StatelessWidget {
                 const SizedBox(height: 12),
                 FilledButton.icon(
                   onPressed: () => _testPrint(context),
-                  icon: const Icon(Icons.receipt_long, size: 20),
+                  icon: const Icon(LucideIcons.receiptText, size: 20),
                   label: Text(context.tr('Probar impresora')),
                 ),
               ],
@@ -583,10 +580,12 @@ class _WheelOfferCard extends StatelessWidget {
 Widget _chip(BuildContext context, String label,
         {required bool selected, required VoidCallback onTap}) =>
     Material(
-      color: selected ? AppColors.primary : AppColors.background,
-      borderRadius: BorderRadius.circular(10),
+      color: selected ? AppColors.primary : LwColors.glass,
+      shape: StadiumBorder(
+          side: BorderSide(
+              color: selected ? AppColors.primaryLight : LwColors.rimStrong)),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
-        borderRadius: BorderRadius.circular(10),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
@@ -594,8 +593,8 @@ Widget _chip(BuildContext context, String label,
               textAlign: TextAlign.center,
               style: TextStyle(
                   fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: selected ? AppColors.background : AppColors.onDark)),
+                  fontWeight: FontWeight.w600,
+                  color: selected ? LwColors.white : LwColors.text2)),
         ),
       ),
     );
@@ -608,10 +607,10 @@ Future<void> _selectWheelOffer(BuildContext context, WheelOffer value) async {
   final enable = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
-      backgroundColor: AppColors.surface,
       title: Text(context.tr('Activar propina')),
-      content: Text(context.tr(
-          'Para mostrar la ruleta solo con propina, hay que activar la pantalla de propina.'),
+      content: Text(
+          context.tr(
+              'Para mostrar la ruleta solo con propina, hay que activar la pantalla de propina.'),
           softWrap: true),
       actions: [
         TextButton(
@@ -649,9 +648,9 @@ Future<void> _onTipChanged(
   final showAlways = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
-      backgroundColor: AppColors.surface,
-      content: Text(context.tr(
-          'Si desactivás la propina, la ruleta deja de mostrarse. ¿Querés mostrarla siempre?'),
+      content: Text(
+          context.tr(
+              'Si desactivás la propina, la ruleta deja de mostrarse. ¿Querés mostrarla siempre?'),
           softWrap: true),
       actions: [
         TextButton(
@@ -709,7 +708,7 @@ class _WheelPaceSlider extends StatelessWidget {
                       style: const TextStyle(
                           color: AppColors.muted,
                           fontSize: 14,
-                          fontWeight: FontWeight.w700)),
+                          fontWeight: FontWeight.w600)),
                 ],
               ),
               _PosSlider(
@@ -756,7 +755,7 @@ class _WheelDurationSlider extends StatelessWidget {
                       style: const TextStyle(
                           color: AppColors.muted,
                           fontSize: 14,
-                          fontWeight: FontWeight.w700)),
+                          fontWeight: FontWeight.w600)),
                 ],
               ),
               _PosSlider(
@@ -843,7 +842,8 @@ class _PosSliderState extends State<_PosSlider> {
             return GestureDetector(
               behavior: HitTestBehavior.opaque,
               onHorizontalDragUpdate: widget.enabled
-                  ? (details) => _emit(details.localPosition.dx, width, end: false)
+                  ? (details) =>
+                      _emit(details.localPosition.dx, width, end: false)
                   : null,
               onHorizontalDragEnd: widget.enabled
                   ? (_) {
@@ -853,7 +853,8 @@ class _PosSliderState extends State<_PosSlider> {
                     }
                   : null,
               onTapUp: widget.enabled
-                  ? (details) => _emit(details.localPosition.dx, width, end: true)
+                  ? (details) =>
+                      _emit(details.localPosition.dx, width, end: true)
                   : null,
               child: Center(
                 child: SizedBox(
@@ -865,7 +866,7 @@ class _PosSliderState extends State<_PosSlider> {
                       Container(
                         height: 6,
                         decoration: BoxDecoration(
-                          color: AppColors.background,
+                          color: LwColors.glassStrong,
                           borderRadius: BorderRadius.circular(3),
                         ),
                       ),
@@ -884,7 +885,8 @@ class _PosSliderState extends State<_PosSlider> {
                         child: Container(
                           width: 24,
                           height: 24,
-                          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+                          decoration: BoxDecoration(
+                              color: color, shape: BoxShape.circle),
                         ),
                       ),
                     ],
@@ -935,7 +937,7 @@ class _VolumeSlider extends StatelessWidget {
                   style: const TextStyle(
                       color: AppColors.muted,
                       fontSize: 14,
-                      fontWeight: FontWeight.w700)),
+                      fontWeight: FontWeight.w600)),
             ],
           ),
           _PosSlider(
@@ -977,8 +979,7 @@ class _VersionFooter extends StatelessWidget {
                   : 'v$kFallbackVersion';
               return Text(label,
                   textAlign: TextAlign.center,
-                  style:
-                      const TextStyle(color: AppColors.muted, fontSize: 12));
+                  style: const TextStyle(color: AppColors.muted, fontSize: 12));
             },
           ),
         ]),
@@ -997,15 +998,11 @@ Future<void> _testPrint(BuildContext context) async {
     print: PrinterChannel.testPrint,
   );
   if (!context.mounted || !printed) return;
-  messenger.showSnackBar(SnackBar(
-    content: Text(context.tr('Impreso correctamente')),
-    backgroundColor: AppColors.primary,
-  ));
+  messenger.showSnackBar(lwToast(context.tr('Impreso correctamente')));
 }
 
-Widget _card(Widget child) => Material(
-      color: AppColors.surface,
-      borderRadius: BorderRadius.circular(16),
+Widget _card(Widget child) => LwSurface(
+      radius: LwRadius.panel,
       clipBehavior: Clip.antiAlias,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
@@ -1022,7 +1019,7 @@ class _LanguageSelector extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        const Icon(Icons.language, size: 20, color: AppColors.primary),
+        const Icon(LucideIcons.globe, size: 20, color: AppColors.primaryLight),
         const SizedBox(width: 8),
         Expanded(
             child: Text(context.tr('Idioma'),
@@ -1048,18 +1045,20 @@ class _LanguageSelector extends StatelessWidget {
       required bool selected,
       required VoidCallback onTap}) {
     return Material(
-      color: selected ? AppColors.primary : AppColors.background,
-      borderRadius: BorderRadius.circular(10),
+      color: selected ? AppColors.primary : LwColors.glass,
+      shape: StadiumBorder(
+          side: BorderSide(
+              color: selected ? AppColors.primaryLight : LwColors.rimStrong)),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
-        borderRadius: BorderRadius.circular(10),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           child: Text(label,
               style: TextStyle(
                   fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: selected ? AppColors.background : AppColors.onDark)),
+                  fontWeight: FontWeight.w600,
+                  color: selected ? LwColors.white : LwColors.text2)),
         ),
       ),
     );
@@ -1084,8 +1083,8 @@ class _RelaysCardState extends State<_RelaysCard> {
     super.dispose();
   }
 
-  void _snack(String msgKey) => ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(context.tr(msgKey)), backgroundColor: AppColors.error));
+  void _snack(String msgKey) => ScaffoldMessenger.of(context)
+      .showSnackBar(lwToast(context.tr(msgKey), error: true));
 
   void _submitAdd() {
     final text = _addCtrl.text;
@@ -1132,7 +1131,6 @@ class _RelaysCardState extends State<_RelaysCard> {
                 decoration: InputDecoration(
                   isDense: true,
                   filled: true,
-                  fillColor: AppColors.background,
                   hint: const Text('wss://relay.example.com'),
                   hintStyle:
                       const TextStyle(color: AppColors.muted, fontSize: 13),
@@ -1168,10 +1166,9 @@ class _RelaysCardState extends State<_RelaysCard> {
             children: [
               for (final r in suggestions)
                 ActionChip(
-                  backgroundColor: AppColors.background,
                   side: BorderSide.none,
-                  avatar: const Icon(Icons.add,
-                      size: 16, color: AppColors.primary),
+                  avatar: const Icon(LucideIcons.plus,
+                      size: 16, color: AppColors.primaryLight),
                   label: Text(r.replaceFirst('wss://', ''),
                       style: const TextStyle(fontSize: 12)),
                   onPressed: () => toggleRelay(r),
@@ -1183,7 +1180,7 @@ class _RelaysCardState extends State<_RelaysCard> {
           alignment: Alignment.centerRight,
           child: TextButton.icon(
             onPressed: resetRelays,
-            icon: const Icon(Icons.restart_alt, size: 18),
+            icon: const Icon(LucideIcons.rotateCcw, size: 18),
             label: Text(context.tr('Restablecer')),
           ),
         ),
@@ -1198,8 +1195,8 @@ class _RelaysCardState extends State<_RelaysCard> {
         padding: const EdgeInsets.symmetric(vertical: 10),
         child: Row(
           children: [
-            const Icon(Icons.podcasts_rounded,
-                size: 18, color: AppColors.primary),
+            const Icon(LucideIcons.radioTower,
+                size: 18, color: AppColors.primaryLight),
             const SizedBox(width: 10),
             Expanded(
               child: Text(url.replaceFirst('wss://', ''),
@@ -1209,13 +1206,13 @@ class _RelaysCardState extends State<_RelaysCard> {
             ),
             IconButton(
               visualDensity: VisualDensity.compact,
-              icon: const Icon(Icons.edit_outlined,
+              icon: const Icon(LucideIcons.pencil,
                   size: 18, color: AppColors.muted),
               onPressed: () => _editRelay(index, url),
             ),
             IconButton(
               visualDensity: VisualDensity.compact,
-              icon: Icon(Icons.close_rounded,
+              icon: Icon(LucideIcons.x,
                   size: 18,
                   color: canDelete
                       ? AppColors.error
@@ -1285,14 +1282,12 @@ class _EditRelayDialogState extends State<_EditRelayDialog> {
         _close(null);
       },
       child: AlertDialog(
-        backgroundColor: AppColors.surface,
         title: Text(context.tr('Editar relay')),
         content: TextField(
           controller: _text,
           autofocus: true,
           decoration: const InputDecoration(
             filled: true,
-            fillColor: AppColors.background,
             hint: Text('wss://relay.example.com'),
             border: OutlineInputBorder(
                 borderSide: BorderSide.none,
@@ -1374,7 +1369,6 @@ class _EditPrizeDialogState extends State<_EditPrizeDialog> {
         _close(save: false);
       },
       child: AlertDialog(
-        backgroundColor: AppColors.surface,
         title: Text(context.tr('Editar premio')),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -1384,7 +1378,6 @@ class _EditPrizeDialogState extends State<_EditPrizeDialog> {
               autofocus: true,
               decoration: InputDecoration(
                 filled: true,
-                fillColor: AppColors.background,
                 label: Text(context.tr('Premio')),
                 border: const OutlineInputBorder(
                     borderSide: BorderSide.none,
@@ -1397,7 +1390,6 @@ class _EditPrizeDialogState extends State<_EditPrizeDialog> {
               keyboardType: TextInputType.number,
               decoration: InputDecoration(
                 filled: true,
-                fillColor: AppColors.background,
                 label: Text(context.tr('Probabilidad %')),
                 border: const OutlineInputBorder(
                     borderSide: BorderSide.none,
@@ -1489,8 +1481,8 @@ class _PrizeListState extends State<_PrizeList> {
     super.dispose();
   }
 
-  void _snack(String msgKey) => ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(context.tr(msgKey)), backgroundColor: AppColors.error));
+  void _snack(String msgKey) => ScaffoldMessenger.of(context)
+      .showSnackBar(lwToast(context.tr(msgKey), error: true));
 
   int _parseChance(String raw) {
     final v = int.tryParse(raw.trim());
@@ -1530,103 +1522,101 @@ class _PrizeListState extends State<_PrizeList> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-          for (var i = 0; i < coupons.length; i++) ...[
-            if (i > 0) const Divider(height: 1),
-            InkWell(
-              onTap: () => _editCoupon(coupons[i]),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                child: Row(
-                  children: [
-                    const Icon(Icons.emoji_events_outlined,
-                        size: 18, color: AppColors.primary),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(coupons[i].text,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 14)),
-                    ),
-                    Text('${coupons[i].chancePercent}%',
-                        style: const TextStyle(
-                            color: AppColors.muted,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 13)),
-                    IconButton(
-                      visualDensity: VisualDensity.compact,
-                      icon: const Icon(Icons.edit_outlined,
-                          size: 18, color: AppColors.muted),
-                      onPressed: () => _editCoupon(coupons[i]),
-                    ),
-                    IconButton(
-                      visualDensity: VisualDensity.compact,
-                      icon: const Icon(Icons.close_rounded,
-                          size: 18, color: AppColors.error),
-                      onPressed: () => widget.onRemove(coupons[i].id),
-                    ),
-                  ],
+        for (var i = 0; i < coupons.length; i++) ...[
+          if (i > 0) const Divider(height: 1),
+          InkWell(
+            onTap: () => _editCoupon(coupons[i]),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: Row(
+                children: [
+                  const Icon(LucideIcons.trophy,
+                      size: 18, color: AppColors.primaryLight),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(coupons[i].text,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 14)),
+                  ),
+                  Text('${coupons[i].chancePercent}%',
+                      style: const TextStyle(
+                          color: AppColors.muted,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13)),
+                  IconButton(
+                    visualDensity: VisualDensity.compact,
+                    icon: const Icon(LucideIcons.pencil,
+                        size: 18, color: AppColors.muted),
+                    onPressed: () => _editCoupon(coupons[i]),
+                  ),
+                  IconButton(
+                    visualDensity: VisualDensity.compact,
+                    icon: const Icon(LucideIcons.x,
+                        size: 18, color: AppColors.error),
+                    onPressed: () => widget.onRemove(coupons[i].id),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(
+              flex: 3,
+              child: TextField(
+                controller: _textCtrl,
+                style: const TextStyle(fontSize: 14),
+                decoration: InputDecoration(
+                  isDense: true,
+                  filled: true,
+                  hint: Text(context.tr('Premio')),
+                  hintStyle:
+                      const TextStyle(color: AppColors.muted, fontSize: 13),
+                  border: const OutlineInputBorder(
+                      borderSide: BorderSide.none,
+                      borderRadius: BorderRadius.all(Radius.circular(12))),
                 ),
+                onSubmitted: (_) => _submitAdd(),
+              ),
+            ),
+            const SizedBox(width: 8),
+            SizedBox(
+              width: 72,
+              child: TextField(
+                controller: _chanceCtrl,
+                keyboardType: TextInputType.number,
+                style: const TextStyle(fontSize: 14),
+                decoration: InputDecoration(
+                  isDense: true,
+                  filled: true,
+                  hint: const Text('%'),
+                  hintStyle:
+                      const TextStyle(color: AppColors.muted, fontSize: 13),
+                  border: const OutlineInputBorder(
+                      borderSide: BorderSide.none,
+                      borderRadius: BorderRadius.all(Radius.circular(12))),
+                ),
+                onSubmitted: (_) => _submitAdd(),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Flexible(
+              flex: 2,
+              child: FilledButton(
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(0, 48),
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                ),
+                onPressed: _submitAdd,
+                child: Text(context.tr('Agregar')),
               ),
             ),
           ],
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(
-                flex: 3,
-                child: TextField(
-                  controller: _textCtrl,
-                  style: const TextStyle(fontSize: 14),
-                  decoration: InputDecoration(
-                    isDense: true,
-                    filled: true,
-                    fillColor: AppColors.background,
-                    hint: Text(context.tr('Premio')),
-                    hintStyle:
-                        const TextStyle(color: AppColors.muted, fontSize: 13),
-                    border: const OutlineInputBorder(
-                        borderSide: BorderSide.none,
-                        borderRadius: BorderRadius.all(Radius.circular(12))),
-                  ),
-                  onSubmitted: (_) => _submitAdd(),
-                ),
-              ),
-              const SizedBox(width: 8),
-              SizedBox(
-                width: 72,
-                child: TextField(
-                  controller: _chanceCtrl,
-                  keyboardType: TextInputType.number,
-                  style: const TextStyle(fontSize: 14),
-                  decoration: InputDecoration(
-                    isDense: true,
-                    filled: true,
-                    fillColor: AppColors.background,
-                    hint: const Text('%'),
-                    hintStyle:
-                        const TextStyle(color: AppColors.muted, fontSize: 13),
-                    border: const OutlineInputBorder(
-                        borderSide: BorderSide.none,
-                        borderRadius: BorderRadius.all(Radius.circular(12))),
-                  ),
-                  onSubmitted: (_) => _submitAdd(),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Flexible(
-                flex: 2,
-                child: FilledButton(
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size(0, 48),
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                  ),
-                  onPressed: _submitAdd,
-                  child: Text(context.tr('Agregar')),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
+        ),
+        const SizedBox(height: 8),
       ],
     );
   }

@@ -7,6 +7,7 @@ import 'package:lawallet_pos/domain/config/miniapp_pin.dart';
 import 'package:lawallet_pos/domain/config/settings_state.dart';
 import 'package:lawallet_pos/features/miniapps/rueda_screen.dart';
 import 'package:lawallet_pos/features/settings/settings_screen.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 void main() {
   tearDown(() {
@@ -58,7 +59,7 @@ void main() {
     expect(find.byKey(const Key('wheel-input')), findsOneWidget,
         reason: 'custom prize spins');
 
-    await tester.tap(find.byIcon(Icons.settings_outlined));
+    await tester.tap(find.byIcon(LucideIcons.settings));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('Configurar rueda'), findsOneWidget);
@@ -70,7 +71,7 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     await tester.tap(find.byKey(const Key('flow-lock')));
     await tester.pump();
-    expect(find.byIcon(Icons.settings_outlined), findsNothing,
+    expect(find.byIcon(LucideIcons.settings), findsNothing,
         reason: 'config is out of reach while locked');
     await tester.tap(find.byKey(const Key('flow-unlock')));
     await tester.pump();

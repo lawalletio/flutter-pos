@@ -4,6 +4,7 @@ import 'package:lawallet_pos/core/i18n.dart';
 import 'package:lawallet_pos/core/theme.dart';
 import 'package:lawallet_pos/features/wapu/wapu_api.dart';
 import 'package:lawallet_pos/features/wapu/wapu_error_text.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 const _openCopy = 'Hay demasiadas órdenes abiertas. Esperá a que venzan.';
 const _historyCopy =
@@ -158,7 +159,7 @@ void main() {
       await showReconnecting(tester, lookup);
 
       expect(find.text(copy), findsOneWidget);
-      expect(find.byIcon(Icons.wifi_off), findsOneWidget);
+      expect(find.byIcon(LucideIcons.wifiOff), findsOneWidget);
       expect(
           tester.widget<Text>(find.text(copy)).style?.color, AppColors.muted);
       expect(find.text('No se pudo completar la operación'), findsNothing);

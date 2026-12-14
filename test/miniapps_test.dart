@@ -17,15 +17,17 @@ void main() {
     merchantAddress.value = '';
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         const MethodChannel('pos/printer'), (_) async => false);
-    await tester.pumpWidget(
-        MaterialApp(home: Scaffold(body: MiniappTile(app: zape))));
+    await tester
+        .pumpWidget(MaterialApp(home: Scaffold(body: MiniappTile(app: zape))));
     await tester.pumpAndSettle();
     expect(find.text(MiniappRequirement.lud16.message), findsOneWidget);
     expect(find.text(MiniappRequirement.printer.message), findsOneWidget);
     expect(find.text(MiniappRequirement.lud21.message), findsNothing);
-    final card = tester.widget<InkWell>(find.descendant(
-        of: find.byKey(const Key('miniapp-/zape')),
-        matching: find.byType(InkWell)));
-    expect(card.onTap, isNull);
+    // A card that cannot be opened has nothing to press.
+    expect(
+        find.descendant(
+            of: find.byKey(const Key('miniapp-/zape')),
+            matching: find.byType(InkWell)),
+        findsNothing);
   });
 }

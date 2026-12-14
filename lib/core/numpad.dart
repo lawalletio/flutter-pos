@@ -1,5 +1,7 @@
-import 'theme.dart';
+import 'tokens.dart';
 import 'ui.dart';
+import 'widgets.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// POS numpad. Emits digit strings ('0'–'9') and a backspace signal.
 class Numpad extends StatelessWidget {
@@ -15,24 +17,19 @@ class Numpad extends StatelessWidget {
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       childAspectRatio: 1.45,
-      mainAxisSpacing: 10,
-      crossAxisSpacing: 10,
+      mainAxisSpacing: LwSpace.s2,
+      crossAxisSpacing: LwSpace.s2,
       children: keys.map((k) {
         if (k.isEmpty) return const SizedBox.shrink();
         final isBack = k == '⌫';
-        return Material(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(16),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(16),
-            onTap: () => isBack ? onBackspace() : onDigit(k),
-            child: Center(
-              child: isBack
-                  ? const Icon(Icons.backspace_outlined, size: 30)
-                  : Text(k,
-                      style: const TextStyle(
-                          fontSize: 32, fontWeight: FontWeight.w700)),
-            ),
+        return LwGlass(
+          onTap: () => isBack ? onBackspace() : onDigit(k),
+          child: Center(
+            child: isBack
+                ? const Icon(LucideIcons.delete, size: 28)
+                : Text(k,
+                    style: const TextStyle(
+                        fontSize: 30, fontWeight: FontWeight.w600)),
           ),
         );
       }).toList(),

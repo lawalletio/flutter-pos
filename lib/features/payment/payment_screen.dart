@@ -36,6 +36,7 @@ import 'coupon_scan_screen.dart';
 import 'invoice_view.dart';
 import 'nfc_charging_view.dart';
 import 'success_view.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Payment — generates a REAL bolt11 invoice from the merchant Lightning Address
 /// callback (LUD-16 → LNURL-pay), shows it as a QR, and polls the LUD-21 verify
@@ -108,11 +109,11 @@ class _PaymentScreenState extends State<PaymentScreen> {
     onPaid: _markPaid,
     onPending: () => ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text(context.tr('Pago enviado, esperando confirmación…')))),
-    onError: (message) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(message, softWrap: true),
-        backgroundColor: AppColors.error)),
+    onError: (message) => ScaffoldMessenger.of(context)
+        .showSnackBar(lwToast(message, error: true)),
   );
-  bool get _collecting => _card.collecting; // pulling payment from a tapped card
+  bool get _collecting =>
+      _card.collecting; // pulling payment from a tapped card
   Timer? _poll;
   ZapWatcher? _zap; // NIP-57 zap-receipt subscription (live relay connection)
   int? _orderCreatedAt; // kept across re-quotes so the order keeps its identity
@@ -537,8 +538,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
 
   void _couponError(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message, softWrap: true), backgroundColor: AppColors.error));
+    ScaffoldMessenger.of(context).showSnackBar(lwToast(message, error: true));
   }
 
   /// Scan a QR and apply what it holds.
@@ -800,8 +800,8 @@ class _PaymentScreenState extends State<PaymentScreen> {
       if (!applied && _productCoupons.isNotEmpty)
         IconButton(
           tooltip: context.tr('Cupón aplicado').toUpperCase(),
-          icon:
-              const Icon(Icons.local_offer, size: 26, color: AppColors.primary),
+          icon: const Icon(LucideIcons.tag,
+              size: 26, color: AppColors.primaryLight),
           onPressed: _showCouponDetail,
         ),
       if (applied || _couponService != null)
@@ -810,7 +810,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
               .tr(applied ? 'Cupón aplicado' : 'Escanear cupón')
               .toUpperCase(),
           icon: Icon(
-            applied ? Icons.local_offer : Icons.qr_code_scanner,
+            applied ? LucideIcons.tag : LucideIcons.scanQrCode,
             size: 26,
             color: applied ? AppColors.primary : null,
           ),
@@ -822,7 +822,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
   Widget _noAmountView() => Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.error_outline, color: AppColors.error, size: 48),
+          const Icon(LucideIcons.circleAlert, color: AppColors.error, size: 48),
           const SizedBox(height: 14),
           Text(context.tr('No se pudo generar la invoice.'),
               style:
@@ -869,7 +869,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
   Widget _invoiceErrorView() => Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.error_outline, color: AppColors.error, size: 48),
+          const Icon(LucideIcons.circleAlert, color: AppColors.error, size: 48),
           const SizedBox(height: 14),
           Text(context.tr('No se pudo generar la invoice.'),
               style:
@@ -884,13 +884,14 @@ class _PaymentScreenState extends State<PaymentScreen> {
               constraints: const BoxConstraints(maxHeight: 220),
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                border: Border.all(color: AppColors.muted.withValues(alpha: 0.4)),
-                borderRadius: BorderRadius.circular(8),
+                color: LwColors.glass,
+                border: Border.all(color: LwColors.rimStrong),
+                borderRadius: BorderRadius.circular(LwRadius.small),
               ),
               child: SingleChildScrollView(
                 child: SelectableText(_invoiceDebug!,
                     style: const TextStyle(
-                        fontFamily: 'monospace',
+                        fontFamily: LwFonts.mono,
                         fontSize: 11,
                         color: AppColors.muted)),
               ),
@@ -919,10 +920,10 @@ class _PaymentScreenState extends State<PaymentScreen> {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        const Icon(Icons.check_circle, color: AppColors.primary, size: 64),
+        const Icon(LucideIcons.circleCheck, color: AppColors.success, size: 64),
         const SizedBox(height: 16),
         Text(context.tr('Agregado a la cuenta'),
-            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
+            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600)),
         const SizedBox(height: 8),
         Text(_tabName ?? '',
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
@@ -933,10 +934,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
         Text(context.tr('Total de la cuenta'),
             style: const TextStyle(color: AppColors.muted, fontSize: 13)),
         Text('${_satsOf(total)} sats',
-            style: const TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.w700,
-                color: AppColors.primary)),
+            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600)),
         Text('≈ ${_arsOf(total)} ARS',
             style: const TextStyle(color: AppColors.muted, fontSize: 13)),
         const SizedBox(height: 32),
@@ -985,7 +983,6 @@ class _PaymentScreenState extends State<PaymentScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.background,
       showDragHandle: true,
       builder: (ctx) => Padding(
         padding: EdgeInsets.fromLTRB(
@@ -996,7 +993,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
           children: [
             Text(context.tr('Agregar a una cuenta'),
                 style:
-                    const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                    const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
             const SizedBox(height: 4),
             Text('${context.tr('Cobrando')} $_satsStr sats',
                 style: const TextStyle(color: AppColors.muted, fontSize: 13)),
@@ -1004,12 +1001,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
             if (kMockTabs.isNotEmpty) ...[
               Align(
                 alignment: Alignment.centerLeft,
-                child: Text(context.tr('CUENTAS ABIERTAS'),
-                    style: const TextStyle(
-                        color: AppColors.muted,
-                        fontSize: 12,
-                        letterSpacing: 1.1,
-                        fontWeight: FontWeight.w600)),
+                child: LwLabel(context.tr('CUENTAS ABIERTAS')),
               ),
               const SizedBox(height: 8),
               ConstrainedBox(
@@ -1020,9 +1012,8 @@ class _PaymentScreenState extends State<PaymentScreen> {
                   separatorBuilder: (_, __) => const SizedBox(height: 8),
                   itemBuilder: (_, i) {
                     final t = kMockTabs[i];
-                    return Material(
-                      color: AppColors.surface,
-                      borderRadius: BorderRadius.circular(12),
+                    return LwSurface(
+                      radius: LwRadius.control,
                       child: InkWell(
                         borderRadius: BorderRadius.circular(12),
                         onTap: () {
@@ -1041,7 +1032,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                                     Text(t.name,
                                         style: const TextStyle(
                                             fontSize: 16,
-                                            fontWeight: FontWeight.w700)),
+                                            fontWeight: FontWeight.w600)),
                                     Text(t.summary,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
@@ -1057,7 +1048,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                                 children: [
                                   Text('${_satsOf(t.amountSats)} sats',
                                       style: const TextStyle(
-                                          fontWeight: FontWeight.w700)),
+                                          fontWeight: FontWeight.w600)),
                                   Text('${_arsOf(t.amountSats)} ARS',
                                       style: const TextStyle(
                                           color: AppColors.muted,
@@ -1065,8 +1056,8 @@ class _PaymentScreenState extends State<PaymentScreen> {
                                 ],
                               ),
                               const SizedBox(width: 6),
-                              const Icon(Icons.add_circle,
-                                  color: AppColors.primary, size: 22),
+                              const Icon(LucideIcons.circlePlus,
+                                  color: AppColors.primaryLight, size: 22),
                             ],
                           ),
                         ),
@@ -1077,14 +1068,14 @@ class _PaymentScreenState extends State<PaymentScreen> {
               ),
               const SizedBox(height: 16),
               Row(children: [
-                const Expanded(child: Divider(color: AppColors.muted)),
+                const Expanded(child: Divider()),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                   child: Text(context.tr('o crear una nueva'),
                       style: const TextStyle(
                           color: AppColors.muted, fontSize: 12)),
                 ),
-                const Expanded(child: Divider(color: AppColors.muted)),
+                const Expanded(child: Divider()),
               ]),
               const SizedBox(height: 12),
             ],
@@ -1092,7 +1083,6 @@ class _PaymentScreenState extends State<PaymentScreen> {
               controller: ctrl,
               decoration: InputDecoration(
                 filled: true,
-                fillColor: AppColors.surface,
                 hint: Text(context.tr('Nombre del nuevo cliente')),
                 border: const OutlineInputBorder(
                     borderSide: BorderSide.none,

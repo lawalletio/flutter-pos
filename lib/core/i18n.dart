@@ -64,13 +64,16 @@ class AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
 /// Keep entries in sync with the `context.tr('…')` calls across the screens.
 const Map<String, String> _en = {
   // Home
-  'Ingresá la dirección Lightning del comercio': 'Enter the merchant Lightning address',
+  'Ingresá la dirección Lightning del comercio':
+      'Enter the merchant Lightning address',
   'Configurar': 'Set up',
   'Ingresá una dirección': 'Enter an address',
 
   // Destination hub
   'MENÚ': 'MENU',
   'MODOS': 'MODES',
+  'Punto de venta': 'Point of sale',
+  'Dirección Lightning': 'Lightning address',
   'Caja registradora': 'Cash register',
   'Cobrar un monto manual': 'Charge a manual amount',
   'Órdenes': 'Orders',
@@ -130,7 +133,7 @@ const Map<String, String> _en = {
   'Totales en propina': 'Tip totals',
   'Mostrar total en sats y ARS en cada opción':
       'Show the sats and ARS total on each option',
-  'NO QUIERO DEJAR PROPINA': 'NO TIP',
+  'No quiero dejar propina': 'No tip',
   'Continuar': 'Continue',
 
   // Menu (misc)
@@ -171,7 +174,8 @@ const Map<String, String> _en = {
   'Cobrando con BoltCard': 'Charging with BoltCard',
   'Detectando pago…': 'Detecting payment…',
   'No retires la tarjeta': 'Do not remove the card',
-  'Pago enviado, esperando confirmación…': 'Payment sent, awaiting confirmation…',
+  'Pago enviado, esperando confirmación…':
+      'Payment sent, awaiting confirmation…',
   '¡Pago acreditado!': 'Payment received!',
   'Gracias por su pago': 'Thank you for your payment',
   'Agregado a la cuenta': 'Added to the tab',
@@ -244,7 +248,8 @@ const Map<String, String> _en = {
   'Cuenta': 'Account',
   'General': 'General',
   'Idioma': 'Language',
-  'Mostrar pantalla de propina antes de cobrar': 'Show a tip screen before charging',
+  'Mostrar pantalla de propina antes de cobrar':
+      'Show a tip screen before charging',
   'Cuentas (tabs)': 'Tabs',
   'Llevar cuenta por cliente': 'Keep a tab per customer',
   'RELAYS NOSTR': 'NOSTR RELAYS',
@@ -280,7 +285,8 @@ const Map<String, String> _en = {
   'Elegí tu propina en sats': 'Pick your tip in sats',
   'Monto personalizado': 'Custom amount',
   'Falta configurar la dirección Lightning': 'Lightning address not set',
-  'La dirección Lightning no soporta LUD-21': "The Lightning address doesn't support LUD-21",
+  'La dirección Lightning no soporta LUD-21':
+      "The Lightning address doesn't support LUD-21",
   'Impresora no disponible': 'Printer not available',
   'Ingresá el PIN': 'Enter the PIN',
   'PIN incorrecto': 'Wrong PIN',
@@ -289,8 +295,8 @@ const Map<String, String> _en = {
   'Siguiente': 'Next',
   'Configuración de PIN': 'PIN settings',
   'Para desbloquear la pantalla': 'To unlock the screen',
-  'SETEAR PIN': 'SET PIN',
-  'CAMBIAR PIN': 'CHANGE PIN',
+  'Setear PIN': 'Set PIN',
+  'Cambiar PIN': 'Change PIN',
   'Nuevo PIN': 'New PIN',
   'Repetí el PIN': 'Repeat the PIN',
   'Entre 4 y 8 dígitos': '4 to 8 digits',
@@ -396,7 +402,8 @@ const Map<String, String> _en = {
       'There are too many open orders. Wait for them to expire.',
   'Se alcanzó el límite mensual de compras':
       'The monthly purchase limit was reached',
-  'Demasiados intentos. Esperá un momento.': 'Too many attempts. Wait a moment.',
+  'Demasiados intentos. Esperá un momento.':
+      'Too many attempts. Wait a moment.',
   'El servicio no está disponible. Probá más tarde.':
       'The service is unavailable. Try again later.',
   'No se pudo completar la operación': 'The operation could not be completed',

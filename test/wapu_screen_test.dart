@@ -31,6 +31,7 @@ import 'package:lawallet_pos/features/wapu/wapu_settings_screen.dart';
 import 'package:lawallet_pos/features/wapu/wapu_status_view.dart'
     show WapuStatusView;
 import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 const _me = 'shop@lacrypta.ar';
 const _other = 'other@lacrypta.ar';
@@ -388,7 +389,10 @@ void main() {
 
   /// The two ways back from a step: the app bar's arrow, and the system button.
   final backs = <(String, Future<void> Function(WidgetTester))>[
-    ('the app bar back', (tester) => tester.tap(find.byIcon(Icons.arrow_back))),
+    (
+      'the app bar back',
+      (tester) => tester.tap(find.byIcon(LucideIcons.arrowLeft))
+    ),
     (
       'the system back',
       (tester) async {
@@ -534,7 +538,7 @@ void main() {
     miniappPin.value = '1234';
     seed({_me: 'key-1'});
     await open(tester);
-    expect(find.byIcon(Icons.settings_outlined), findsOneWidget,
+    expect(find.byIcon(LucideIcons.settings), findsOneWidget,
         reason: "ours is the only gear: the app bar's own has no PIN gate");
 
     await tester.tap(gear);
@@ -827,7 +831,7 @@ void main() {
     }
 
     await openScanner();
-    await tester.tap(find.byIcon(Icons.close)); // the X: nothing was scanned
+    await tester.tap(find.byIcon(LucideIcons.x)); // the X: nothing was scanned
     await settle(tester);
     expect(find.byType(TokenScanPage), findsNothing);
     expect(fieldText(tester), isEmpty);
@@ -1098,7 +1102,7 @@ void main() {
       await settle(tester);
       expect(find.byType(WapuSettingsScreen), findsOneWidget);
       await tap(tester);
-      await tester.tap(find.byIcon(Icons.arrow_back));
+      await tester.tap(find.byIcon(LucideIcons.arrowLeft));
       await settle(tester);
 
       await tester.tap(history);
@@ -1112,7 +1116,7 @@ void main() {
       await settle(tester);
       expect(find.byType(TokenScanPage), findsOneWidget);
       await tap(tester);
-      await tester.tap(find.byIcon(Icons.close));
+      await tester.tap(find.byIcon(LucideIcons.x));
       await settle(tester);
 
       expect(buzzes(), 0);
@@ -1228,7 +1232,7 @@ void main() {
       // A partial save leaves the config open, and the back pops null.
       await tester.runAsync(() =>
           wapuAccounts.save(_me, const WapuCredentials(apiKey: 'late-key')));
-      await tester.tap(find.byIcon(Icons.arrow_back));
+      await tester.tap(find.byIcon(LucideIcons.arrowLeft));
       await settle(tester);
 
       expect(find.byType(WapuSettingsScreen), findsNothing);
@@ -1285,7 +1289,7 @@ void main() {
     await settle(tester);
     expect(find.text("Scan the customer's Lightning address or invoice"),
         findsOneWidget);
-    await tester.tap(find.byIcon(Icons.close));
+    await tester.tap(find.byIcon(LucideIcons.x));
     await settle(tester);
 
     merchantAddress.value = _other;
@@ -1337,14 +1341,14 @@ void main() {
       expect(find.byType(CircularProgressIndicator), findsNothing);
       expect(find.text('El cliente recibe 12.500 sats'), findsOneWidget,
           reason: 'one plain line under the amount');
-      // The cash register's type scale: a large bold amount, and under it a
-      // small muted line.
+      // The cash register's type scale: a large amount at the brand's amount
+      // weight, and under it a small muted line.
       final typedStyle = tester.widget<Text>(find.text(r'$ 15.000')).style!;
       final lineStyle = tester
           .widget<Text>(find.text('El cliente recibe 12.500 sats'))
           .style!;
       expect(typedStyle.fontSize, 44);
-      expect(typedStyle.fontWeight, FontWeight.w700);
+      expect(typedStyle.fontWeight, FontWeight.w600);
       expect(lineStyle.fontSize, 16);
       expect(lineStyle.color, AppColors.muted);
       expect(confirmAction(tester), isNotNull);
@@ -1481,7 +1485,7 @@ void main() {
       // The minimum itself is enough.
       net.routes[_quoteRoute] = quoteReply(ars: 100000, min: 100000);
       for (var i = 0; i < 3; i++) {
-        await tester.tap(find.byIcon(Icons.backspace_outlined));
+        await tester.tap(find.byIcon(LucideIcons.delete));
         await tester.pump();
       }
       await typeDigits(tester, '1000');
@@ -1598,7 +1602,7 @@ void main() {
       await typeDigits(tester, '3'); // the 13th
       expect(find.text('\$ 123.456.789.012'), findsOneWidget);
 
-      await tester.tap(find.byIcon(Icons.backspace_outlined));
+      await tester.tap(find.byIcon(LucideIcons.delete));
       await tester.pump();
       expect(find.text('\$ 12.345.678.901'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
@@ -1608,14 +1612,14 @@ void main() {
         (tester) async {
       await toAmount(tester, address: '  LIGHTNING:Alice@Example.COM ');
       expect(find.text('alice@example.com'), findsNothing);
-      expect(find.byIcon(Icons.edit_outlined), findsNothing);
+      expect(find.byIcon(LucideIcons.pencil), findsNothing);
       expect(find.byTooltip('CAMBIAR DIRECCIÓN'), findsNothing);
 
       await typeDigits(tester, '15000');
       await tester.pump(const Duration(milliseconds: 600));
       expect(find.text('alice@example.com'), findsNothing,
           reason: 'nor with the price in: it is in the card');
-      expect(find.byIcon(Icons.edit_outlined), findsNothing);
+      expect(find.byIcon(LucideIcons.pencil), findsNothing);
       await tester.pumpWidget(const SizedBox());
     });
 
@@ -1759,7 +1763,7 @@ void main() {
         await submit(tester, 'alice@example.com');
         lockedFlow.value = '/wapu'; // tearDown lets it go
         await tester.pump();
-        expect(find.byIcon(Icons.arrow_back), findsNothing,
+        expect(find.byIcon(LucideIcons.arrowLeft), findsNothing,
             reason: 'locked, the bar has no back: only the system one is left');
 
         await tester.binding.handlePopRoute();
@@ -1851,7 +1855,7 @@ void main() {
       await tester.tap(gear);
       await settle(tester);
       expect(find.byType(WapuSettingsScreen), findsOneWidget);
-      await tester.tap(find.byIcon(Icons.arrow_back)); // nothing changed
+      await tester.tap(find.byIcon(LucideIcons.arrowLeft)); // nothing changed
       await settle(tester);
 
       expect(find.byType(WapuSettingsScreen), findsNothing);
@@ -1866,7 +1870,7 @@ void main() {
     group('on the Z92', () {
       const screens = [Size(720, 1280), Size(720, 1172)];
       const density = 1.5;
-      final pad = find.byIcon(Icons.backspace_outlined);
+      final pad = find.byIcon(LucideIcons.delete);
 
       /// Opens the sale on [screen], at the app's text scale, and takes
       /// alice@example.com to the amount step.
@@ -2150,7 +2154,7 @@ void main() {
     });
 
     final setByInvoice = find.text('Monto fijado por el invoice');
-    final pad = find.byIcon(Icons.backspace_outlined);
+    final pad = find.byIcon(LucideIcons.delete);
 
     VoidCallback? confirmAction(WidgetTester tester) =>
         tester.widget<FilledButton>(confirm).onPressed;
@@ -2234,7 +2238,7 @@ void main() {
 
       await submit(tester, invoiceFor());
       expect(amount, findsOneWidget, reason: 'a good one is taken');
-      await tester.tap(find.byIcon(Icons.arrow_back));
+      await tester.tap(find.byIcon(LucideIcons.arrowLeft));
       await tester.pump();
       expect(destination, findsOneWidget, reason: 'a step back, not out');
       expect(find.text(_expiresSoon), findsNothing,
@@ -2603,7 +2607,7 @@ void main() {
       await priceAndConfirm(tester);
       expect(find.textContaining('Hay demasiadas'), findsOneWidget);
 
-      await tester.tap(find.byIcon(Icons.arrow_back));
+      await tester.tap(find.byIcon(LucideIcons.arrowLeft));
       await tester.pump();
       await submit(tester, 'bob@example.com');
 
@@ -2735,7 +2739,7 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
 
-    final back = find.byIcon(Icons.arrow_back);
+    final back = find.byIcon(LucideIcons.arrowLeft);
 
     /// Taps the app bar's back, then sends the system back as the Android
     /// button does. Neither may leave the sale for the hub under it.
@@ -2850,7 +2854,7 @@ void main() {
       expect(find.text(r'$ 15.000'), findsOneWidget);
 
       await tester.tap(find.text('7'));
-      await tester.tap(find.byIcon(Icons.backspace_outlined));
+      await tester.tap(find.byIcon(LucideIcons.delete));
       await tester.tap(inSats);
       await tester.pump(const Duration(milliseconds: 600));
       expect(find.text(r'$ 15.000'), findsOneWidget,
@@ -2861,7 +2865,8 @@ void main() {
       held.complete(); // the create fails: the sale is where it was
       await settle(tester);
       expect(find.text(r'$ 15.000'), findsOneWidget);
-      expect(confirmAction(tester), isNotNull, reason: 'its price still stands');
+      expect(confirmAction(tester), isNotNull,
+          reason: 'its price still stands');
       expect(calls(_quoteRoute), 1);
       await tester.pumpWidget(const SizedBox());
     });
@@ -2877,7 +2882,7 @@ void main() {
       await tester.tap(gear); // no PIN is set: straight in
       await settle(tester);
       slow.holds[_me] = Completer(); // the read after the config closes
-      await tester.tap(find.byIcon(Icons.arrow_back));
+      await tester.tap(find.byIcon(LucideIcons.arrowLeft));
       await settle(tester);
 
       expect(find.byType(WapuSettingsScreen), findsNothing);
@@ -2969,8 +2974,8 @@ void main() {
       await tester.pump(const Duration(seconds: 10));
       await tester.pump();
       expect(calls(_detailRoute), 3);
-      expect(find.text('¡Listo! El cliente recibió 12.500 sats'),
-          findsOneWidget);
+      expect(
+          find.text('¡Listo! El cliente recibió 12.500 sats'), findsOneWidget);
       expect(find.byKey(const Key('wapu-receipt')), findsOneWidget);
       expect(find.text('t1'), findsOneWidget, reason: 'the id, in the receipt');
       expect(find.text('Comprado'), findsOneWidget);
@@ -3469,8 +3474,7 @@ void main() {
       expect(find.text('invalid api key'), findsOneWidget);
       expect(find.text(_alias), findsOneWidget);
       expect(find.text(r'$ 15.000,37'), findsOneWidget);
-      expect(
-          tester.getTopLeft(find.text('La API key no es válida')).dy,
+      expect(tester.getTopLeft(find.text('La API key no es válida')).dy,
           lessThan(tester.getTopLeft(find.text(_alias)).dy),
           reason: 'the reason is above the order');
 
@@ -3620,7 +3624,7 @@ void main() {
 
       await tester.tap(gear);
       await settle(tester);
-      await tester.tap(find.byIcon(Icons.arrow_back)); // nothing changed
+      await tester.tap(find.byIcon(LucideIcons.arrowLeft)); // nothing changed
       await settle(tester);
 
       expect(find.byType(WapuSettingsScreen), findsNothing);
@@ -3703,7 +3707,8 @@ void main() {
       await tester.tap(newSale);
       await settle(tester);
 
-      merchantAddress.value = _other; // the till changes hands under the question
+      merchantAddress.value =
+          _other; // the till changes hands under the question
       await settle(tester);
       expect(destination, findsOneWidget);
       tester.widget<TextField>(destination).controller!.text =
@@ -3849,7 +3854,7 @@ void main() {
         isTrue);
     final wapu = miniapps.singleWhere((m) => m.route == '/wapu');
     expect(wapu.name, 'Wapu');
-    expect(wapu.icon, Icons.currency_bitcoin);
+    expect(wapu.icon, LucideIcons.bitcoin);
     expect(wapu.requires, isEmpty, reason: 'it needs no device or address');
     expect(miniapps.indexOf(wapu),
         miniapps.indexWhere((m) => m.route == '/cards') + 1,

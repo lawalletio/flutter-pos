@@ -12,6 +12,7 @@ import '../../domain/config/address_history.dart';
 import '../../domain/config/session.dart';
 import '../../domain/config/settings_state.dart';
 import '../../domain/order/order_reset.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Destination hub — shows the merchant's menu (only when they publish a
 /// catalog on nostr) plus the POS modes. The address header is a full-width dropdown
@@ -92,17 +93,15 @@ class _HubScreenState extends State<HubScreen> {
 
   /// Avatar (if resolved) to the left of the address, else the storefront icon.
   Widget _leading() {
-    if (_avatar == null) {
-      return const Icon(Icons.storefront, color: AppColors.primary);
-    }
+    final store = Icon(LucideIcons.store, color: context.tone.light);
+    if (_avatar == null) return store;
     return ClipOval(
       child: Image.network(
         _avatar!,
-        width: 26,
-        height: 26,
+        width: 34,
+        height: 34,
         fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) =>
-            const Icon(Icons.storefront, color: AppColors.primary),
+        errorBuilder: (_, __, ___) => store,
       ),
     );
   }
@@ -179,8 +178,10 @@ class _HubScreenState extends State<HubScreen> {
   Widget _dropdownCard() {
     return Material(
       color: AppColors.surface,
-      elevation: 10,
-      borderRadius: BorderRadius.circular(14),
+      elevation: 6,
+      shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(LwRadius.panel),
+          side: const BorderSide(color: LwColors.rimStrong)),
       clipBehavior: Clip.antiAlias,
       child: ValueListenableBuilder<List<String>>(
         valueListenable: addressHistory.notifier,
@@ -226,16 +227,17 @@ class _HubScreenState extends State<HubScreen> {
                 endSession();
                 context.go('/');
               },
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.error,
-                side: BorderSide(color: AppColors.error.withValues(alpha: 0.4)),
-                minimumSize: const Size(0, 40),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
-                textStyle:
-                    const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+              style: lwGlassStyle(
+                      height: LwSize.buttonSm, foreground: AppColors.error)
+                  .copyWith(
+                minimumSize:
+                    const WidgetStatePropertyAll(Size(0, LwSize.buttonSm)),
+                textStyle: const WidgetStatePropertyAll(TextStyle(
+                    fontFamily: LwFonts.sans,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600)),
               ),
-              icon: const Icon(Icons.logout, size: 18),
+              icon: const Icon(LucideIcons.logOut, size: 18),
               label: Text(context.tr('Cerrar sesión')),
             ),
           ],
@@ -244,8 +246,8 @@ class _HubScreenState extends State<HubScreen> {
       body: PosBody(
         child: ListView(
           children: [
-            _addressToggle(),
-            const SizedBox(height: 8),
+            LwRise(child: _addressToggle()),
+            const SizedBox(height: LwSpace.s5),
             // The menu card exists only when this merchant actually publishes a
             // catalog on nostr. No bundled venue list to fall back on any more.
             ValueListenableBuilder<CatalogResult?>(
@@ -261,39 +263,44 @@ class _HubScreenState extends State<HubScreen> {
                   children: [
                     const _SectionLabel('Menú'),
                     PosCard(
-                      icon: Icons.restaurant_menu,
+                      icon: LucideIcons.utensilsCrossed,
                       label: context.tr('Menú'),
                       onTap: () => context.push('/cart'),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: LwSpace.s5),
                   ],
                 );
               },
             ),
             const _SectionLabel('Modos'),
-            PosCard(
-              icon: Icons.calculate_outlined,
-              label: context.tr('Caja registradora'),
-              sublabel: context.tr('Cobrar un monto manual'),
-              onTap: () => context.push('/paydesk'),
+            LwRise(
+              index: 1,
+              child: PosCard(
+                icon: LucideIcons.calculator,
+                label: context.tr('Caja registradora'),
+                sublabel: context.tr('Cobrar un monto manual'),
+                onTap: () => context.push('/paydesk'),
+              ),
             ),
-            const SizedBox(height: 10),
-            PosCard(
-              icon: Icons.receipt_long_outlined,
-              label: context.tr('Órdenes'),
-              sublabel: context.tr('Historial de la sesión'),
-              onTap: () => context.push('/orders'),
+            const SizedBox(height: LwSpace.s3),
+            LwRise(
+              index: 2,
+              child: PosCard(
+                icon: LucideIcons.receiptText,
+                label: context.tr('Órdenes'),
+                sublabel: context.tr('Historial de la sesión'),
+                onTap: () => context.push('/orders'),
+              ),
             ),
             ValueListenableBuilder<SettingsState>(
               valueListenable: appSettings,
               builder: (context, s, _) => s.tabEnabled
                   ? Padding(
-                      padding: const EdgeInsets.only(top: 10),
+                      padding: const EdgeInsets.only(top: LwSpace.s3),
                       child: PosCard(
-                        icon: Icons.account_balance_wallet_outlined,
+                        icon: LucideIcons.wallet,
                         label: context.tr('Cuentas abiertas'),
                         sublabel: context.tr('Tabs de clientes'),
-                        color: const Color(0xFF2C2438),
                         onTap: () => context.push('/tab'),
                       ),
                     )
@@ -305,29 +312,47 @@ class _HubScreenState extends State<HubScreen> {
     );
   }
 
-  /// The clickable, full-width toggle that opens the address dropdown.
+  /// The address chip at the top: whose till this is. Opens the dropdown.
   Widget _addressToggle() {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        key: _toggleKey,
-        borderRadius: BorderRadius.circular(10),
-        onTap: _toggleDropdown,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-          child: Row(
-            children: [
-              _leading(),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(widget.address,
-                    style: const TextStyle(
-                        fontSize: 16, fontWeight: FontWeight.w600)),
+    final tone = context.tone;
+    return LwPressable(
+      key: _toggleKey,
+      radius: LwRadius.control,
+      onTap: _toggleDropdown,
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+            horizontal: LwSpace.s4, vertical: LwSpace.s3),
+        decoration: BoxDecoration(
+          color: tone.tone.withValues(alpha: 0.14),
+          borderRadius: BorderRadius.circular(LwRadius.control),
+          border: Border.all(color: tone.tone.withValues(alpha: 0.38)),
+        ),
+        child: Row(
+          children: [
+            _leading(),
+            const SizedBox(width: LwSpace.s3),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(context.tr('Dirección Lightning'),
+                      upper: true,
+                      style: TextStyle(
+                          fontFamily: LwFonts.mono,
+                          fontSize: 9,
+                          fontWeight: FontWeight.w500,
+                          letterSpacing: 0.9,
+                          color: tone.light)),
+                  const SizedBox(height: LwSpace.s1),
+                  Text(widget.address,
+                      style: const TextStyle(
+                          fontSize: 16, fontWeight: FontWeight.w500)),
+                ],
               ),
-              Icon(_isOpen ? Icons.arrow_drop_up : Icons.arrow_drop_down,
-                  color: AppColors.muted),
-            ],
-          ),
+            ),
+            Icon(_isOpen ? LucideIcons.chevronUp : LucideIcons.chevronDown,
+                color: LwColors.text2),
+          ],
         ),
       ),
     );
@@ -347,8 +372,8 @@ class _HubScreenState extends State<HubScreen> {
                   if (isCurrent)
                     const Padding(
                       padding: EdgeInsets.only(right: 8),
-                      child:
-                          Icon(Icons.check, size: 18, color: AppColors.primary),
+                      child: Icon(LucideIcons.check,
+                          size: 18, color: AppColors.primaryLight),
                     ),
                   Expanded(
                     child: Text(addr,
@@ -356,10 +381,9 @@ class _HubScreenState extends State<HubScreen> {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                             fontSize: 16,
-                            fontWeight: isCurrent
-                                ? FontWeight.w700
-                                : FontWeight.w400,
-                            color: isCurrent ? AppColors.primary : null)),
+                            fontWeight:
+                                isCurrent ? FontWeight.w600 : FontWeight.w400,
+                            color: isCurrent ? AppColors.primaryLight : null)),
                   ),
                 ],
               ),
@@ -367,8 +391,8 @@ class _HubScreenState extends State<HubScreen> {
           ),
         ),
         IconButton(
-          tooltip: context.tr('Eliminar del historial').toUpperCase(),
-          icon: const Icon(Icons.close, size: 18, color: AppColors.muted),
+          tooltip: context.tr('Eliminar del historial'),
+          icon: const Icon(LucideIcons.x, size: 18, color: AppColors.muted),
           onPressed: () => addressHistory.remove(addr),
         ),
         const SizedBox(width: 4),
@@ -390,13 +414,13 @@ class _HubScreenState extends State<HubScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
         child: Row(
           children: [
-            const Icon(Icons.add_circle_outline,
-                size: 20, color: AppColors.primary),
+            const Icon(LucideIcons.circlePlus,
+                size: 20, color: AppColors.primaryLight),
             const SizedBox(width: 10),
             Text(context.tr('Ingresar otra dirección'),
                 style: const TextStyle(
                     fontSize: 16,
-                    color: AppColors.primary,
+                    color: AppColors.primaryLight,
                     fontWeight: FontWeight.w600)),
           ],
         ),
@@ -410,12 +434,7 @@ class _SectionLabel extends StatelessWidget {
   const _SectionLabel(this.text);
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 10, top: 4),
-        child: Text(context.tr(text.toUpperCase()),
-            style: const TextStyle(
-                color: AppColors.muted,
-                fontSize: 12,
-                letterSpacing: 1.2,
-                fontWeight: FontWeight.w600)),
+        padding: const EdgeInsets.only(bottom: LwSpace.s3, left: LwSpace.s1),
+        child: LwLabel(context.tr(text.toUpperCase())),
       );
 }

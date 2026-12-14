@@ -9,8 +9,9 @@ import '../../domain/order/current_order.dart';
 import '../../domain/order/invoice_debug_store.dart';
 import '../../domain/order/orders_store.dart';
 import 'recheck_modal.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-const Color _amber = Color(0xFFE0A82E);
+const Color _amber = AppColors.warning;
 final DateFormat _df = DateFormat('dd/MM · HH:mm:ss');
 
 /// On-device log of every bolt11 the provider returned, including ones the
@@ -22,10 +23,10 @@ class InvoiceDebugScreen extends StatelessWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.surface,
         title: Text(context.tr('¿Borrar el historial de invoices?')),
-        content: Text(context.tr(
-            'Se borran solo las invoices de depuración. Las órdenes no se tocan.'),
+        content: Text(
+            context.tr(
+                'Se borran solo las invoices de depuración. Las órdenes no se tocan.'),
             softWrap: true),
         actions: [
           TextButton(
@@ -34,7 +35,7 @@ class InvoiceDebugScreen extends StatelessWidget {
                 style: const TextStyle(color: AppColors.muted)),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
+            style: lwFilledStyle(LwColors.dangerStrong),
             onPressed: () => Navigator.of(ctx).pop(true),
             child: Text(context.tr('Borrar')),
           ),
@@ -80,12 +81,9 @@ class InvoiceDebugScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.error,
-                    side: BorderSide(color: AppColors.error.withValues(alpha: 0.5)),
-                  ),
+                  style: lwGlassStyle(foreground: AppColors.error),
                   onPressed: () => _confirmClear(context),
-                  icon: const Icon(Icons.delete_outline),
+                  icon: const Icon(LucideIcons.trash2),
                   label: Text(context.tr('Borrar historial')),
                 ),
                 const SizedBox(height: 8),
@@ -100,7 +98,7 @@ class InvoiceDebugScreen extends StatelessWidget {
   Widget _empty(BuildContext context) => Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.receipt_long, color: AppColors.muted, size: 48),
+          const Icon(LucideIcons.receiptText, color: AppColors.muted, size: 48),
           const SizedBox(height: 14),
           Text(context.tr('Todavía no se generó ninguna invoice.'),
               textAlign: TextAlign.center,
@@ -129,7 +127,8 @@ List<List<GeneratedInvoice>> _groups(List<GeneratedInvoice> entries) {
 }
 
 bool _wasReplaced(GeneratedInvoice entry, List<GeneratedInvoice> charge) =>
-    charge.any((o) => o.id != entry.id && o.applied && o.createdAt > entry.createdAt);
+    charge.any(
+        (o) => o.id != entry.id && o.applied && o.createdAt > entry.createdAt);
 
 class _ChargeGroup extends StatelessWidget {
   const _ChargeGroup({required this.entries});
@@ -145,7 +144,9 @@ class _ChargeGroup extends StatelessWidget {
       children: [
         Row(
           children: [
-            Text(_df.format(DateTime.fromMillisecondsSinceEpoch(first.createdAt)),
+            Text(
+                _df.format(
+                    DateTime.fromMillisecondsSinceEpoch(first.createdAt)),
                 style: const TextStyle(
                     color: AppColors.muted,
                     fontSize: 12,
@@ -158,7 +159,7 @@ class _ChargeGroup extends StatelessWidget {
               style: TextStyle(
                 color: several ? _amber : AppColors.muted,
                 fontSize: 12,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ],
@@ -214,9 +215,8 @@ class _InvoiceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.surface,
-      borderRadius: BorderRadius.circular(16),
+    return LwSurface(
+      radius: LwRadius.panel,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
         child: Column(
@@ -228,10 +228,13 @@ class _InvoiceCard extends StatelessWidget {
                 Expanded(
                   child: Text('${entry.amountSats} sats',
                       style: const TextStyle(
-                          fontSize: 20, fontWeight: FontWeight.w700)),
+                          fontSize: 20, fontWeight: FontWeight.w600)),
                 ),
-                Text(_df.format(DateTime.fromMillisecondsSinceEpoch(entry.createdAt)),
-                    style: const TextStyle(color: AppColors.muted, fontSize: 12)),
+                Text(
+                    _df.format(
+                        DateTime.fromMillisecondsSinceEpoch(entry.createdAt)),
+                    style:
+                        const TextStyle(color: AppColors.muted, fontSize: 12)),
               ],
             ),
             const SizedBox(height: 8),
@@ -239,13 +242,16 @@ class _InvoiceCard extends StatelessWidget {
               spacing: 6,
               runSpacing: 6,
               children: [
-                _chip(context, _reasonLabel(context, entry.reason), AppColors.muted),
+                _chip(context, _reasonLabel(context, entry.reason),
+                    AppColors.muted),
                 if (entry.stale)
-                  _chip(context, context.tr('Respuesta vieja, ignorada'), _amber)
+                  _chip(
+                      context, context.tr('Respuesta vieja, ignorada'), _amber)
                 else if (entry.applied)
                   _chip(context, context.tr('Mostrada'), AppColors.primary)
                 else
-                  _chip(context, context.tr('Pantalla cerrada'), AppColors.error),
+                  _chip(
+                      context, context.tr('Pantalla cerrada'), AppColors.error),
                 if (replaced) _chip(context, context.tr('Reemplazada'), _amber),
                 if (entry.liveScreens > 1)
                   _chip(context, context.tr('Dos pantallas de cobro'), _amber),
@@ -256,24 +262,31 @@ class _InvoiceCard extends StatelessWidget {
                 style: const TextStyle(
                     color: AppColors.muted,
                     fontSize: 11,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     letterSpacing: 0.6)),
             const SizedBox(height: 4),
             if (entry.items.isEmpty)
-              Text(entry.summary.isEmpty ? context.tr('Cobro manual') : entry.summary,
+              Text(
+                  entry.summary.isEmpty
+                      ? context.tr('Cobro manual')
+                      : entry.summary,
                   style: const TextStyle(fontSize: 15))
             else
               for (final it in entry.items) _itemLine(it),
             if (entry.couponName != null) ...[
               const SizedBox(height: 4),
-              Text('${context.tr('Cupón')}: ${entry.couponName}'
+              Text(
+                  '${context.tr('Cupón')}: ${entry.couponName}'
                   '${entry.discountSats > 0 ? ' · −${entry.discountSats} sats' : ''}',
-                  style: const TextStyle(color: AppColors.primary, fontSize: 13)),
+                  style: const TextStyle(
+                      color: AppColors.primaryLight, fontSize: 13)),
             ],
             const SizedBox(height: 10),
             Text(_invoicePreview(entry.invoice),
                 style: const TextStyle(
-                    color: AppColors.muted, fontSize: 12, fontFamily: 'monospace')),
+                    color: AppColors.muted,
+                    fontSize: 12,
+                    fontFamily: LwFonts.mono)),
             const SizedBox(height: 4),
             Text(
               'gen ${entry.generation}/${entry.latestGeneration}'
@@ -289,8 +302,8 @@ class _InvoiceCard extends StatelessWidget {
                     ? context.tr('Pago confirmado')
                     : context.tr('Sin confirmar'),
                 style: TextStyle(
-                  color: entry.lastSettled == true ? AppColors.primary : _amber,
-                  fontWeight: FontWeight.w700,
+                  color: entry.lastSettled == true ? AppColors.success : _amber,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ],
@@ -314,7 +327,7 @@ class _InvoiceCard extends StatelessWidget {
                     style: FilledButton.styleFrom(
                       minimumSize: const Size.fromHeight(48),
                       textStyle: const TextStyle(
-                          fontSize: 16, fontWeight: FontWeight.w700),
+                          fontSize: 16, fontWeight: FontWeight.w600),
                     ),
                     onPressed: (entry.supportsLud21 || entry.supportsNip57)
                         ? () => _verify(context)
@@ -332,8 +345,8 @@ class _InvoiceCard extends StatelessWidget {
 
   Widget _itemLine(OrderItem it) => Padding(
         padding: const EdgeInsets.only(bottom: 2),
-        child: Text('${it.qty}× ${it.name}',
-            style: const TextStyle(fontSize: 15)),
+        child:
+            Text('${it.qty}× ${it.name}', style: const TextStyle(fontSize: 15)),
       );
 
   Widget _chip(BuildContext context, String label, Color color) => Container(
@@ -344,7 +357,7 @@ class _InvoiceCard extends StatelessWidget {
         ),
         child: Text(label,
             style: TextStyle(
-                color: color, fontSize: 12, fontWeight: FontWeight.w700)),
+                color: color, fontSize: 12, fontWeight: FontWeight.w600)),
       );
 }
 

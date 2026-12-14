@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lawallet_pos/core/theme.dart';
 import 'package:lawallet_pos/domain/config/settings_state.dart';
 import 'package:lawallet_pos/features/prize/prize_wheel_screen.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 void main() {
   // Every throw wins, so the end of a spin is the prize card.
@@ -32,7 +33,7 @@ void main() {
 
   // The gear hides while the wheel is busy.
   bool spinning(WidgetTester tester) =>
-      find.byIcon(Icons.settings_outlined).evaluate().isEmpty;
+      find.byIcon(LucideIcons.settings).evaluate().isEmpty;
 
   Future<void> settle(WidgetTester tester) async {
     for (var i = 0; i < 400 && spinning(tester); i++) {

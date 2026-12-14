@@ -66,7 +66,7 @@ void main() {
     await tester.pumpWidget(host());
     await tester.pump();
     expect(find.text('0%'), findsOneWidget);
-    expect(find.text('NO QUIERO DEJAR PROPINA'), findsOneWidget);
+    expect(find.text('No quiero dejar propina'), findsOneWidget);
     expect(
         find.descendant(
             of: find.ancestor(
@@ -99,7 +99,7 @@ void main() {
       await tester.pump();
       expect(tester.takeException(), isNull);
       final bottom =
-          tester.getBottomLeft(find.text('NO QUIERO DEJAR PROPINA')).dy;
+          tester.getBottomLeft(find.text('No quiero dejar propina')).dy;
       expect(bottom, lessThan(1280 / 1.5));
     }
   });

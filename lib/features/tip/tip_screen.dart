@@ -11,6 +11,7 @@ import '../../domain/config/currencies.dart';
 import '../../domain/config/formatter.dart';
 import '../../domain/config/settings_state.dart';
 import '../../domain/prize/prize_wheel.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Tip — optional 5/10/15% (or skip) before payment. Mirrors the webapp `/tip`.
 class TipScreen extends StatelessWidget {
@@ -66,24 +67,19 @@ class TipScreen extends StatelessWidget {
                         fontWeight: FontWeight.w800,
                         height: 1.2)),
                 const SizedBox(height: 18),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-                  decoration: BoxDecoration(
-                    color: AppColors.surface,
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: const Color(0x14FFFFFF)),
-                  ),
+                LwCard(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: LwSpace.s4, vertical: LwSpace.s4),
                   child: Column(
                     children: [
-                      Text(context.tr('Total sin propina'),
-                          style: const TextStyle(
-                              color: AppColors.muted, fontSize: 13)),
-                      const SizedBox(height: 6),
+                      LwLabel(context.tr('Total sin propina')),
+                      const SizedBox(height: LwSpace.s2),
                       Text(
                           '${formatToPreference(Currency.sat, amountSats)} sats',
                           style: const TextStyle(
-                              fontSize: 28, fontWeight: FontWeight.w800)),
+                              fontSize: 30,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: -0.8)),
                       const SizedBox(height: 2),
                       Text('≈ ${_ars(amountSats)} ARS',
                           style: const TextStyle(color: AppColors.muted)),
@@ -109,7 +105,7 @@ class TipScreen extends StatelessWidget {
                 ],
                 _TipOption(
                   label: '0%',
-                  title: context.tr('NO QUIERO DEJAR PROPINA'),
+                  title: context.tr('No quiero dejar propina'),
                   totals: _totals(amountSats),
                   badge: const _SadFace(key: Key('tip-sad')),
                   onTap: () => _go(context, amountSats),
@@ -146,9 +142,8 @@ class _TipOption extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final big = totals == null;
-    return Material(
-      color: AppColors.surface,
-      borderRadius: BorderRadius.circular(16),
+    return LwSurface(
+      radius: LwRadius.panel,
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: onTap,
@@ -161,14 +156,16 @@ class _TipOption extends StatelessWidget {
                 height: big ? 64 : 58,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.16),
-                  borderRadius: BorderRadius.circular(14),
+                  color: context.tone.tone.withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(LwRadius.tile),
+                  border: Border.all(
+                      color: context.tone.tone.withValues(alpha: 0.38)),
                 ),
                 child: Text(label,
                     style: TextStyle(
-                        color: AppColors.primary,
+                        color: context.tone.light,
                         fontSize: big ? 22 : 18,
-                        fontWeight: FontWeight.w800)),
+                        fontWeight: FontWeight.w600)),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -179,7 +176,7 @@ class _TipOption extends StatelessWidget {
                       title,
                       style: TextStyle(
                           fontSize: big ? 24 : 18,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w600,
                           height: 1.15),
                     ),
                     if (!big) ...[
@@ -211,7 +208,7 @@ class _SadFace extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const Icon(
-      Icons.sentiment_dissatisfied,
+      LucideIcons.frown,
       size: 36,
       color: Color(0xFFFFC300),
     );
