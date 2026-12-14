@@ -1,0 +1,56 @@
+{
+  "headline": [
+    "Ahora",
+    "dice",
+    "<span style=\"color:#009393\">P</span><span style=\"color:#F7931A\">O</span><span style=\"color:#4C8DFF\">S</span>."
+  ],
+  "accent": -1,
+  "tagline": "El punto de venta se distingue de la wallet a simple vista.",
+  "flagship": {
+    "label": "Destacado",
+    "icon": "sparkles",
+    "title": "Ícono nuevo",
+    "text": "POS con los tres colores de LaWallet, para encontrarlo al toque entre tus apps.",
+    "code": "P · O · S",
+    "tags": [
+      "Android",
+      "iOS",
+      "Zapstore"
+    ]
+  },
+  "cards": [
+    {
+      "icon": "sparkles",
+      "dot": "blue",
+      "title": "Al abrir",
+      "text": "La pantalla de inicio también muestra POS"
+    },
+    {
+      "icon": "check",
+      "dot": "green",
+      "title": "Mismo POS",
+      "text": "Cobros, menú y tarjetas siguen igual"
+    },
+    {
+      "icon": "download",
+      "dot": "amber",
+      "title": "Se actualiza",
+      "text": "El POS con v0.6.0 te ofrece esta versión solo"
+    }
+  ],
+  "screens": {
+    "front": "docs/releases/shots/v0.6.1-splash.png",
+    "back": "docs/releases/shots/v0.6.0-hub.png"
+  },
+  "float": {
+    "icon": "check",
+    "title": "Pago recibido",
+    "subtitle": "Gin Tonic · Fernet ×2",
+    "amount": "35.063"
+  },
+  "chip": {
+    "icon": "zap",
+    "text": "barra@lacrypta.ar",
+    "badge": "LIGHTNING"
+  }
+}
