@@ -1,0 +1,56 @@
+{
+  "headline": [
+    "Nuevo.",
+    "Claro.",
+    "Fluido."
+  ],
+  "accent": 0,
+  "tagline": "El punto de venta estrena la identidad de LaWallet.",
+  "flagship": {
+    "label": "Destacado",
+    "icon": "sparkles",
+    "title": "Nuevo diseño de LaWallet",
+    "text": "Fondo oscuro con luz azul, tarjetas con borde fino y botones que se hunden al tocarlos.",
+    "code": "// PUNTO DE VENTA",
+    "tags": [
+      "Geist",
+      "Íconos nuevos",
+      "Animaciones suaves"
+    ]
+  },
+  "cards": [
+    {
+      "icon": "check",
+      "dot": "green",
+      "title": "Colores claros",
+      "text": "Verde acreditado, ámbar pendiente, rojo si falló"
+    },
+    {
+      "icon": "zap",
+      "dot": "blue",
+      "title": "Más pagos",
+      "text": "Se detectan los pagos de Wallet of Satoshi"
+    },
+    {
+      "icon": "download",
+      "dot": "amber",
+      "title": "Se actualiza",
+      "text": "El POS con v0.5.0 te ofrece esta versión solo"
+    }
+  ],
+  "screens": {
+    "front": "docs/releases/shots/v0.6.0-invoice.png",
+    "back": "docs/releases/shots/v0.6.0-hub.png"
+  },
+  "float": {
+    "icon": "check",
+    "title": "Pago recibido",
+    "subtitle": "Gin Tonic · Fernet ×2",
+    "amount": "35.063"
+  },
+  "chip": {
+    "icon": "zap",
+    "text": "barra@lacrypta.ar",
+    "badge": "LIGHTNING"
+  }
+}

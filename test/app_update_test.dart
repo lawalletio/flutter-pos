@@ -29,7 +29,8 @@ class _FakeGitHub implements HttpClientAdapter {
     return ResponseBody.fromString(
       jsonEncode({
         'tag_name': tag,
-        'body': '## Novedades\n- **Rápido** `ok`',
+        'body': '![LaWallet POS v9.9.9](https://x/card.png)\n\n'
+            '## Novedades\n- **Rápido** `ok`',
         'assets': [
           {'browser_download_url': '$_base-arm64-v8a.apk'},
           {'browser_download_url': '$_base-armeabi-v7a.apk'},

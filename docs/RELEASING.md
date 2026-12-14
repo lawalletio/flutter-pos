@@ -38,17 +38,43 @@ It writes three APKs to `build/app/outputs/flutter-apk/`:
 build back to universal is a downgrade, and Android refuses it. Pick one channel
 per device and stay on it.
 
+### Release card
+
+Each release gets a 2400×1350 card for its page and for sharing:
+
+1. Take two screenshots of what changed (emulator: `adb exec-out screencap -p`),
+   crop the status bar, shrink them to 560 px wide and save them as
+   `docs/releases/shots/v<v>-<name>.png`.
+2. Copy the last `docs/releases/v<v>.json` and write this release's headline,
+   flagship, three cards (exactly three), screenshots, payment badge and chip.
+   Icons are the Lucide names in `tool/release-image/template.html`; add a
+   missing one there.
+3. Run `tool/release_image.py <v>` (needs Google Chrome) and look at
+   `docs/releases/v<v>.png`. Shorten any title or text that wraps badly.
+
+Commit the JSON, shots and PNG with the version bump. The look lives in
+`tool/release-image/template.html`.
+
 ### GitHub release
 
 ```bash
 v=$(grep -m1 '^version:' pubspec.yaml | sed 's/^version: *//; s/+.*//')
+cp docs/releases/v$v.png build/lawallet-pos-v$v-card.png
 git tag "v$v" && git push origin "v$v"
 gh release create "v$v" build/app/outputs/flutter-apk/lawallet-pos-v$v*.apk \
+  build/lawallet-pos-v$v-card.png \
   --title "v$v — <headline>" --notes-file <notes.md>
 ```
 
 Release notes are in Spanish and written for the merchant: what changed on
-screen, not how it was built.
+screen, not how it was built. Start them with the card:
+
+```markdown
+![LaWallet POS v<v>](https://github.com/lawalletio/flutter-pos/releases/download/v<v>/lawallet-pos-v<v>-card.png)
+```
+
+The in-app update dialog drops that line. Only the `.apk` assets feed the
+self-update, so the card asset doesn't affect it.
 
 ### Zapstore
 

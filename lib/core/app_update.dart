@@ -81,8 +81,10 @@ Future<AppUpdate?> checkForUpdate() async {
   ];
   final apk = pickApk(urls, info['abi'] as String);
   if (apk == null) return null;
-  // Plain text: drop markdown headings, bold and code ticks.
+  // Plain text: drop the release card image, markdown headings, bold and code
+  // ticks.
   final notes = ((release['body'] as String?) ?? '')
+      .replaceAll(RegExp(r'^!\[[^\]]*\]\([^)]*\)\s*', multiLine: true), '')
       .replaceAll(RegExp(r'^#+\s*', multiLine: true), '')
       .replaceAll(RegExp(r'\*\*|`'), '');
   return AppUpdate(tag, apk, notes);
